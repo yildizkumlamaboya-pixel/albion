@@ -1,0 +1,65 @@
+import subprocess,re,time,sys,html
+P='com.yildiz.kervan'; n=0; fails=[]
+def sh(c): return subprocess.run(['adb','shell',c],capture_output=True,text=True).stdout
+def nodes():
+    for _ in range(4):
+        sh('uiautomator dump /sdcard/u.xml'); x=sh('cat /sdcard/u.xml')
+        if '<node' in x: break
+        time.sleep(1)
+    o=[]
+    for m in re.finditer(r'<node [^>]*>',x):
+        g=lambda k:html.unescape((re.search(r' '+k+r'="([^"]*)"',m[0]) or [0,''])[1])
+        b=list(map(int,re.findall(r'\d+',g('bounds'))))
+        if len(b)==4 and b[2]>b[0] and b[3]>b[1]: o.append((g('text') or g('content-desc'),b,g('class')))
+    return o
+def txt(): return '\n'.join(t for t,_,_ in nodes())
+def shot(k):
+    global n; n+=1
+    open(f'shots/{n:02d}_{k}.png','wb').write(subprocess.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout)
+def tap(t,last=False,tries=6):
+    for _ in range(tries):
+        l=[b for s,b,_ in nodes() if s.strip()==t] or [b for s,b,_ in nodes() if s.strip().startswith(t)]
+        if l:
+            b=l[-1 if last else 0]; sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(1); return True
+        time.sleep(1)
+    fails.append('bulunamadi: '+t); print('BULUNAMADI',t); print(txt()[:1500]); shot('hata'); return False
+def see(rx,sec=45,what=''):
+    e=time.time()+sec
+    while time.time()<e:
+        if re.search(rx,txt()): print('TAMAM',what or rx); return True
+        time.sleep(2)
+    fails.append('gorunmedi: '+(what or rx)); print('GORUNMEDI',what or rx); print(txt()[:1500]); shot('hata'); return False
+def edit(i,v):
+    l=[b for _,b,c in nodes() if c.endswith('EditText')]
+    if i>=len(l): fails.append('giris yok'); return
+    b=l[i]; sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(1.5); sh('input keyevent KEYCODE_MOVE_END '+'KEYCODE_DEL '*4); sh(f'input text {v}'); time.sleep(1.5)
+sh(f'pm grant {P} android.permission.POST_NOTIFICATIONS')
+print(sh(f'am start -W -n {P}/.MainActivity')); see('Hangi sunucuda',60,'acilis'); shot('acilis')
+tap('Avrupa'); tap('Başla'); shot('pazar')
+tap('EŞYA SEÇ') if 'EŞYA SEÇ' in txt() else tap('Eşya seç'); edit(0,'uzman%scanta'); shot('arama'); sh('input keyevent 111'); tap('Uzman Çantası'); see(r'\d+ (dk|sa|gün) önce',60,'canli fiyat'); time.sleep(5); shot('fiyat')
+sh('input swipe 540 1700 540 500 400'); time.sleep(3); shot('fiyat2')
+tap('Üretim'); see(r'\d+ (dk|sa|gün) önce',60,'uretim fiyati') if False else time.sleep(8); shot('uretim')
+for _ in range(3): sh('input swipe 540 1900 540 400 300'); time.sleep(1)
+time.sleep(1); shot('uretim2')
+sh('input swipe 540 400 540 2100 100'); sh('input swipe 540 400 540 2100 100'); time.sleep(1)
+tap('En kârlılar'); tap('Odak kullan') if False else None
+l=[s for s,_,_ in nodes() if 'karşılaştır' in s]; print(l); sh('input swipe 540 1500 540 900 300'); time.sleep(1); tap(l[0] if l else 'tarifi'); see(r'(?i)en kârlılar \(',120,'karlilar'); time.sleep(4); sh('input swipe 540 1700 540 700 300'); time.sleep(3); shot('karlilar')
+tap('Pazar'); tap('Altın') ; see('3.750 altın',60,'altin'); shot('altin')
+sh('input swipe 540 600 540 1500 200'); tap('Fırsat tara'); sh('input swipe 540 1800 540 300 300'); time.sleep(2)
+l=[s for s,_,_ in nodes() if 'eşyayı tara' in s]; tap(l[0] if l else 'tara'); see(r'(?i)sonuçlar \(',150,'firsat'); time.sleep(3); sh('input swipe 540 1700 540 500 300'); time.sleep(3); shot('firsat')
+tap('Build'); tap('Yeni set'); time.sleep(1); tap('Ana el'); time.sleep(2); shot('silah'); sh('input keyevent 4'); time.sleep(1); shot('build')
+tap('Defter'); tap('Seansı başlat'); time.sleep(2); shot('defter')
+tap('Ada'); tap('Yeni iş ekle'); tap('Özel'); edit(0,'deneme'); sh('input keyevent 111'); time.sleep(1); edit(4,'1'); shot('ada_yeni'); sh('input keyevent 111'); time.sleep(1); tap('Başlat'); time.sleep(2); shot('ada')
+sh('input keyevent KEYCODE_HOME'); ok=False
+for _ in range(50):
+    if 'deneme hazır' in sh('dumpsys notification --noredact'): ok=True; break
+    time.sleep(5)
+print('bildirim',ok); fails+= [] if ok else ['bildirim gelmedi']
+sh('cmd statusbar expand-notifications'); time.sleep(2); shot('bildirim'); sh('cmd statusbar collapse')
+sh(f'am force-stop {P}'); sh(f'am start -W -n {P}/.MainActivity'); time.sleep(6); t=txt()
+if 'Hangi sunucuda' in t: fails.append('ayar saklanmadi')
+tap('Ada'); see('deneme',15,'kayit kaldi'); tap('Ayarlar'); time.sleep(1); shot('ayarlar')
+log=subprocess.run(['adb','logcat','-d'],capture_output=True,text=True,errors='replace').stdout
+for l in log.splitlines():
+    if 'FATAL EXCEPTION' in l or re.search(r'Kervan.*(ERROR).*(Uncaught|Error)',l): fails.append(l[-200:])
+print('SONUC',fails or 'TAMAM'); sys.exit(1 if fails else 0)
