@@ -59,7 +59,7 @@ let tab='pazar',sub={pazar:'fiyat',uretim:'hesap',build:'set'};
 const V={};
 function nav(){const r=S.isl.filter(x=>x.end<=Date.now()).length;$('#nav').innerHTML=TABS.map(t=>`<button class="${t[0]===tab?'on':''}" ${A('tab',{v:t[0]})}><svg viewBox="0 0 24 24"><path d="${ICO[t[0]]}" fill-rule="evenodd"/></svg>${t[1]}${t[0]==='ada'&&r?`<i>${r}</i>`:''}</button>`).join('');
   $('#sub').textContent=TABS.find(t=>t[0]===tab)[2]+(S.srv?' · '+SN[S.srv]:'')}
-function draw(top){const m=$('#main'),y=m.scrollTop;nav();m.innerHTML=V[tab]();m.scrollTop=top?0:y}
+function draw(top){const m=$('#main'),y=m.scrollTop;nav();m.innerHTML=upKart()+V[tab]();m.scrollTop=top?0:y}
 /* tarama bitince sonuclari gorunur yap */
 function sonuca(){const l=document.querySelectorAll('#main .pap'),m=$('#main');if(l[1])m.scrollTop=l[1].offsetTop-m.offsetTop-10;else m.scrollTop=m.scrollHeight}
 /* ---------- esya secici ---------- */
@@ -218,13 +218,20 @@ function ifm(){const l=IS.g==='İşçi'?WORK:FARM.filter(f=>f.g===IS.g),f=l.find
 const iname=x=>{if(x.n)return x.n;const i=IDX.get(x.u);return i.n.replace(/ Tohumları$/,'')};
 function sync(){save();nav();if(N&&N.schedule)N.schedule(JSON.stringify(S.isl.filter(x=>x.end>Date.now()).map(x=>({id:x.id,at:x.end,title:`${x.n>1?x.n+' × ':''}${x.name} hazır`,text:x.place||x.g}))))}
 const restart=x=>{x.s=x.base||x.s;x.end=Date.now()+x.s*1e3};
+/* ================= GUNCELLEME ================= */
+let UP=null,upElle=0,upSon=0;
+const upKart=()=>UP?`<div class="gun"><div><b>Yeni sürüm hazır: ${esc(UP.ad)}</b>${UP.not?`<p>${esc(UP.not)}</p>`:''}</div><div class="row mt"><button class="b2" ${A('upsonra')}>Sonra</button><button class="btn" ${A('upkur')} ${UP.k?'disabled':''}>${UP.k?'Kuruluyor':'Şimdi güncelle'}</button></div></div>`:'';
+const upBak=()=>{if(N&&N.checkUpdate){upSon=Date.now();N.checkUpdate()}};
+window.__guncel=o=>{const el=upElle;upElle=0;if(o.d==='hazir'){UP={ad:`${o.ad}.${o.kod}`,not:o.not};if(el&&$('#modal').classList.contains('on'))closeM();if(!$('#modal').classList.contains('on'))draw();if(el)$('#main').scrollTop=0}
+  else if(o.d==='guncel'){if(el)toast('Uygulama güncel')}else if(o.d==='hata'){if(el)toast('Güncelleme sunucusuna ulaşılamadı')}
+  else{if(UP)UP.k=0;draw();toast(o.d==='izin'?'Kervan için kuruluma izin ver, sonra geri dön':o.d==='vazgec'?'Güncelleme iptal edildi':'Güncelleme kurulamadı, tekrar dene')}};
 /* ================= AYAR ================= */
 function settings(){modal('Ayarlar',`<div class="lb">Sunucun</div>${chips('srv',Object.entries(SN),S.srv)}${tog('prem',S.prem,'Premium hesap',`Pazar vergisi %${n1.format(taxOf(S.prem)*100)}, işlem ücreti %2,5`)}<div class="lb mt">Uğradığın şehirler</div>${chips('zci',ALLC.map(c=>[c,cn(c)]),[...S.cities,...(S.bm!==false?[BM]:[])])}
   ${N?`<h3>Yedek</h3><p class="mut">Defterin, setlerin ve ada işlerin sadece bu telefonda durur.</p><div class="row"><button class="b2" ${A('exp')}>Yedek al</button><button class="b2" ${A('imp')}>Yedekten yükle</button></div>`:''}
-  <h3>Hakkında</h3><p class="mut">Kervan ${N?esc(N.version()):''}. Fiyatlar Albion Online Data Project'ten gelir ve oyuncuların gönderdiği veriye dayanır. Canlı PvP setleri oyunun herkese açık ölüm kayıtlarından okunur. Eşya resimleri ve adları Sandbox Interactive GmbH'ye aittir. Bu uygulamanın Sandbox Interactive ile bağlantısı yoktur, oyuna bağlanmaz ve oyun dosyalarına dokunmaz.</p><button class="btn mt" ${A('close')}>Tamam</button>`,false,()=>draw())}
+  ${N&&N.checkUpdate?`<h3>Güncelleme</h3><p class="mut">Yeni sürüm çıkınca uygulama açılışta kendisi indirir, sana sadece kurmak kalır.</p><button class="b2" style="width:100%" ${A('upbak')}>Güncelleme denetle</button>`:''}<h3>Hakkında</h3><p class="mut">Kervan ${N?esc(N.version()):''}. Fiyatlar Albion Online Data Project'ten gelir ve oyuncuların gönderdiği veriye dayanır. Canlı PvP setleri oyunun herkese açık ölüm kayıtlarından okunur. Eşya resimleri ve adları Sandbox Interactive GmbH'ye aittir. Bu uygulamanın Sandbox Interactive ile bağlantısı yoktur, oyuna bağlanmaz ve oyun dosyalarına dokunmaz.</p><button class="btn mt" ${A('close')}>Tamam</button>`,false,()=>draw())}
 function first(){modal('Kervana hoş geldin',`<p>Hangi sunucuda oynuyorsun? Fiyatlar ona göre gelecek.</p>${chips('srv',Object.entries(SN),S.srv||'')}${tog('prem',S.prem,'Premium hesabım var','Pazar vergisi yarıya iner')}<button class="btn mt" ${A('go')} ${S.srv?'':'disabled'}>Başla</button>`,false,()=>{if(!S.srv){S.srv='eu';save()}draw()})}
 window.__file=t=>{try{const o=JSON.parse(t);if(o.app!=='kervan'||!o.d)throw 0;ask('Yedekten yükle',`${new Date(o.t).toLocaleString('tr-TR')} tarihli yedek yüklenecek. Şu anki kayıtların silinir.`,'Yükle',()=>{S=merge(o.d);sync();closeM();draw(1);toast('Yedek yüklendi')})}catch(e){toast('Bu dosya bir Kervan yedeği değil')}};
-window.__saved=ok=>toast(ok?'Yedek kaydedildi':'Yedek kaydedilemedi');window.__resume=()=>{if(S.srv&&!$('#modal').classList.contains('on'))draw()};
+window.__saved=ok=>toast(ok?'Yedek kaydedildi':'Yedek kaydedilemedi');window.__resume=()=>{if(upSon&&Date.now()-upSon>216e5)upBak();if(S.srv&&!$('#modal').classList.contains('on'))draw()};
 window.__back=()=>{if($('#modal').classList.contains('on')){if(S.srv)closeM();return true}if(tab==='build'&&B){B=null;draw(1);return true}if(tab==='build'&&sub.build!=='set'){sub.build='set';draw(1);return true}if(tab==='pazar'&&sub.pazar==='fiyat'&&M.u){M.u=null;draw(1);return true}if(tab!=='pazar'){tab='pazar';draw(1);return true}return false};
 /* ================= OLAYLAR ================= */
 const tgl=(a,v)=>{v=isNaN(v)?v:+v;const k=a.indexOf(v);k<0?a.push(v):a.splice(k,1)};
@@ -247,6 +254,7 @@ const ACT={tab:d=>{tab=d.v;draw(1)},sub:d=>{sub[tab]=d.v;draw(1)},close:closeM,y
  bshare:()=>{const c=bcost(B,BC);share(`${B.name}\n`+c.l.map(x=>{const i=IDX.get(x.s.u);return`${SL.find(y=>y[0]===x.k)[1]}: ${tnt(i)}${i.n}${i.q&&x.s.q>1?' ('+QN[x.s.q]+')':''}${x.m>1?' × '+x.m:''}`}).join('\n')+(c.t?`\nToplam: ${F(c.t)} gümüş`:''))},
  oa:d=>{S.sug.a=d.v;S.sug.r='';O.res=null;save();draw()},or:d=>{S.sug.r=d.v;O.res=null;save();draw()},ores:d=>{S.sug.res=d.v;O.res=null;save();draw()},om:d=>{S.sug.max=+d.v;O.res=null;save();draw()},oy:()=>{S.sug.y=!S.sug.y;O.res=null;save();draw()},oner,osec:d=>O.res&&setDetay(O.res[+d.v]),
  liv:d=>{S.liv=d.v;save();draw()},lref:()=>LV.busy||canli(),lsec:d=>canliSec(d.v),okay:()=>{const r=DT;if(!r||!r.z)return;B={id:Date.now(),name:setAd(r.s).slice(0,40),s:{}};for(const k in r.z.e)B.s[k]={u:r.z.e[k].u,q:1,n:r.z.ad[k]||1};S.builds.push(B);BE='';BC='auto';sub.build='set';save();closeM();draw(1);bload();toast('Setlerine eklendi')},
+ upkur:()=>{UP.k=1;draw();N.installUpdate()},upsonra:()=>{UP=null;draw()},upbak:()=>{upElle=1;toast('Denetleniyor');upBak()},
  inew:()=>{IS={g:'Tarla',u:'',n:1,place:(S.isl[S.isl.length-1]||{}).place||'',name:'',h:0,m:0};ifm()},ig:d=>{IS.g=d.v;IS.u='';IS.h=IS.m=0;ifm()},iu:d=>{const y=$('#modal .bd').scrollTop;IS.u=d.v;const f=[...FARM,...WORK].find(x=>x.u===d.v),s=fsec(f);IS.h=Math.floor(s/3600);IS.m=Math.round(s%3600/60);ifm();$('#modal .bd').scrollTop=y},
  isave:()=>{const f=[...FARM,...WORK].find(x=>x.u===IS.u),s=(P(IS.h)*60+P(IS.m))*60;if(s<=0){toast('Kalan süreyi yaz');return}const nm=IS.g==='Özel'?String(IS.name).trim():iname(f);if(!nm){toast('Bir ad yaz');return}S.isl.push({id:Date.now()%2e9,u:IS.u,g:IS.g,name:nm,n:Math.max(1,P(IS.n)),place:String(IS.place).trim(),s,base:f?fsec(f):s,end:Date.now()+s*1e3});sync();closeM();draw();if(N&&N.canNotify&&!N.canNotify())N.askNotify();toast('Süre başladı')},
  iopen:d=>{const x=S.isl.find(y=>y.id==d.id);ISX=x;modal(esc(x.name),`<p>${esc(x.place||x.g)}</p><p>${x.end<=Date.now()?'<b class="pos">Hazır, toplayabilirsin.</b>':'Kalan süre: <b>'+dur(x.end-Date.now())+'</b>'}</p><button class="btn" ${A('ire')}>Topladım, yeniden başlat (${dur((x.base||x.s)*1e3)})</button><button class="b2 dng mt" style="width:100%" ${A('idel')}>Listeden çıkar</button>`)},ire:()=>{restart(ISX);sync();closeM();draw()},idel:()=>{S.isl=S.isl.filter(y=>y!==ISX);sync();closeM();draw()},iall:()=>{const n=Date.now();S.isl.filter(x=>x.end<=n).forEach(restart);sync();draw();toast('Hepsi yeniden başladı')},notif:()=>N.askNotify(),
@@ -260,3 +268,4 @@ document.addEventListener('input',e=>{if(e.target.id==='pq'){PK.q=e.target.value
 setInterval(()=>{const c=$('#clk');if(c&&S.run)c.textContent=hms(el())},1000);
 setInterval(()=>{if(tab!=='ada'||$('#modal').classList.contains('on'))nav();else draw()},30000);
 draw(1);if(!S.srv){first.on=1;first()}sync();
+if(N&&N.checkUpdate){const v=N.version(),e=localStorage.getItem('kervan_surum');if(e&&e!==v)toast('Kervan güncellendi: '+v);localStorage.setItem('kervan_surum',v);setTimeout(upBak,1200)}

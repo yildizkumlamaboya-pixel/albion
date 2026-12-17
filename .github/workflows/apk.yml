@@ -15,6 +15,21 @@ jobs:
       - run: |
           mkdir out && cp app/build/outputs/apk/release/app-release.apk out/Kervan.apk
           $(ls -d $ANDROID_HOME/build-tools/* | tail -1)/apksigner verify --print-certs out/Kervan.apk
+      - name: Guncelleme dosyasini hazirla
+        run: |
+          mkdir y && cp out/Kervan.apk y/Kervan-$GITHUB_RUN_NUMBER.apk
+          python3 - <<'P'
+          import json,os,hashlib,re
+          n=int(os.environ['GITHUB_RUN_NUMBER']); b=open(f'y/Kervan-{n}.apk','rb').read()
+          ad=re.search(r'versionName "([^"]+)"',open('app/build.gradle').read())[1]
+          json.dump(dict(kod=n,ad=ad,sha256=hashlib.sha256(b).hexdigest(),boyut=len(b),**{'not':open('surum-notu.txt').read().strip()}),open('y/surum.json','w'),ensure_ascii=False)
+          P
+          cat y/surum.json; cd y && git init -q -b deneme && git config user.name kervan-derleme && git config user.email derleme@users.noreply.github.com
+          git add -A && git commit -qm "Surum $GITHUB_RUN_NUMBER"
+          git remote add o "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" && git push -qf o deneme
+          echo "ADAY=$(git rev-parse HEAD)" >> $GITHUB_ENV
+      - name: Guncelleme testi icin eski surum
+        run: gradle --no-daemon assembleRelease -Pkod=1 -Pkaynak=$ADAY && cp app/build/outputs/apk/release/app-release.apk out/Eski.apk
       - uses: actions/upload-artifact@v4
         with: { name: Kervan, path: out/Kervan.apk }
       - name: KVM
@@ -27,6 +42,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: test, path: shots }
+      - name: Yayinla (yalnizca test gecerse)
+        run: cd y && git push -qf o deneme:yayin
       - name: Sonuclari apk dalina koy
         if: always()
         run: |

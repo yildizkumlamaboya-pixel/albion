@@ -33,6 +33,23 @@ def edit(i,v):
     l=[b for _,b,c in nodes() if c.endswith('EditText')]
     if i>=len(l): fails.append('giris yok'); return
     b=l[i]; sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(1.5); sh('input keyevent KEYCODE_MOVE_END '+'KEYCODE_DEL '*4); sh(f'input text {v}'); time.sleep(1.5)
+surum=lambda: int((re.search(r'versionCode=(\d+)',sh(f'dumpsys package {P}')) or [0,'0'])[1])
+import os
+HEDEF=int(os.environ['GITHUB_RUN_NUMBER'])
+# 1) eski surumden kendini guncelleme
+print('eski surum',surum()); sh(f'am start -W -n {P}/.MainActivity'); see('Hangi sunucuda',60,'eski acilis'); tap('Avrupa'); tap('Başla'); see('Yeni sürüm hazır',60,'guncelleme bulundu'); shot('guncelleme')
+tap('Şimdi güncelle'); time.sleep(4); shot('guncelleme_izin'); sh(f'appops set {P} REQUEST_INSTALL_PACKAGES allow'); sh('input keyevent 4'); time.sleep(5); shot('guncelleme_onay')
+for _ in range(12):
+    if surum()==HEDEF: break
+    l=[b for s,b,_ in nodes() if s.strip().lower() in('update','güncelle','install')]
+    if l: b=l[-1]; sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}')
+    time.sleep(4)
+print('yeni surum',surum(),'hedef',HEDEF)
+if surum()!=HEDEF: fails.append('guncelleme kurulmadi'); subprocess.run(['adb','install','-r','out/Kervan.apk'])
+else: print('TAMAM guncelleme kuruldu')
+time.sleep(3); sh(f'am start -W -n {P}/.MainActivity'); see('Eşya ara',60,'guncelleme sonrasi veri duruyor'); tap('Ayarlar'); time.sleep(1); shot('guncelleme_sonra')
+sh(f'pm clear {P}'); time.sleep(2)
+# 2) genel tur
 sh(f'pm grant {P} android.permission.POST_NOTIFICATIONS')
 print(sh(f'am start -W -n {P}/.MainActivity')); see('Hangi sunucuda',60,'acilis'); shot('acilis')
 tap('Avrupa'); tap('Başla'); shot('pazar')
@@ -67,5 +84,5 @@ for k in range(5):
 tap('Ayarlar'); time.sleep(1); shot('ayarlar')
 log=subprocess.run(['adb','logcat','-d'],capture_output=True,text=True,errors='replace').stdout
 for l in log.splitlines():
-    if 'FATAL EXCEPTION' in l or re.search(r'Kervan.*(ERROR).*(Uncaught|Error)',l): fails.append(l[-200:])
+    if 'Process: '+P in l or re.search(r'Kervan.*(ERROR).*(Uncaught|Error)',l): fails.append(l[-200:])
 print('SONUC',fails or 'TAMAM'); sys.exit(1 if fails else 0)
