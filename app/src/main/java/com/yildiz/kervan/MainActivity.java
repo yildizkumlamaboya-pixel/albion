@@ -24,6 +24,7 @@ import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
   static final String HOST = ".albion-online-data.com";
+  static final java.util.List<String> OYUN = java.util.Arrays.asList("gameinfo.albiononline.com", "gameinfo-ams.albiononline.com", "gameinfo-sgp.albiononline.com");
   private WebView web;
   private String pending = "";
   private boolean asked;
@@ -100,7 +101,7 @@ public class MainActivity extends Activity {
         int st = 0; String body = ""; HttpURLConnection c = null;
         try {
           URL u = new URL(url);
-          if (!"https".equals(u.getProtocol()) || !u.getHost().endsWith(HOST)) throw new IOException("izin yok");
+          if (!"https".equals(u.getProtocol()) || !(u.getHost().endsWith(HOST) || OYUN.contains(u.getHost()))) throw new IOException("izin yok");
           c = (HttpURLConnection) u.openConnection();
           c.setConnectTimeout(15000); c.setReadTimeout(40000);
           c.setRequestProperty("User-Agent", "Kervan/" + BuildConfig.VERSION_NAME);
