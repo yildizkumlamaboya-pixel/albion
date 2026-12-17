@@ -56,9 +56,12 @@ for _ in range(50):
     time.sleep(5)
 print('bildirim',ok); fails+= [] if ok else ['bildirim gelmedi']
 sh('cmd statusbar expand-notifications'); time.sleep(2); shot('bildirim'); sh('cmd statusbar collapse')
-sh(f'am force-stop {P}'); sh(f'am start -W -n {P}/.MainActivity'); time.sleep(6); t=txt()
-if 'Hangi sunucuda' in t: fails.append('ayar saklanmadi')
-tap('Ada'); see('deneme',15,'kayit kaldi'); tap('Ayarlar'); time.sleep(1); shot('ayarlar')
+for k in range(5):
+    sh(f'am force-stop {P}'); time.sleep(2); sh(f'am start -W -n {P}/.MainActivity'); time.sleep(6 if k%2 else 3)
+    l=nodes(); print('acilis',k,[(a,b) for a,b,_ in l if a.startswith('Ada') or a.startswith('T5 Uzman') or a=='Pazar'])
+    if any('Hangi sunucuda' in a for a,_,_ in l): fails.append('ayar saklanmadi')
+    shot(f'acilis{k}'); tap('Ada'); see('deneme',15,f'kayit kaldi {k}'); print('sonra',[(a,b) for a,b,_ in nodes() if a.startswith('Ada')])
+tap('Ayarlar'); time.sleep(1); shot('ayarlar')
 log=subprocess.run(['adb','logcat','-d'],capture_output=True,text=True,errors='replace').stdout
 for l in log.splitlines():
     if 'FATAL EXCEPTION' in l or re.search(r'Kervan.*(ERROR).*(Uncaught|Error)',l): fails.append(l[-200:])
