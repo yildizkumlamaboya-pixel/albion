@@ -18,7 +18,7 @@ def shot(k):
     open(f'shots/{n:02d}_{k}.png','wb').write(subprocess.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout)
 def tap(t,last=False,tries=6):
     for _ in range(tries):
-        l=[b for s,b,_ in nodes() if s.strip()==t] or [b for s,b,_ in nodes() if s.strip().startswith(t)]
+        l=[b for s,b,_ in nodes() if s.strip()==t] or [b for s,b,_ in nodes() if s.strip().startswith(t)] or [b for s,b,_ in nodes() if t in s]
         if l:
             b=l[-1 if last else 0]; sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(1); return True
         time.sleep(1)
@@ -36,13 +36,13 @@ def edit(i,v):
 sh(f'pm grant {P} android.permission.POST_NOTIFICATIONS')
 print(sh(f'am start -W -n {P}/.MainActivity')); see('Hangi sunucuda',60,'acilis'); shot('acilis')
 tap('Avrupa'); tap('Başla'); shot('pazar')
-tap('EŞYA SEÇ') if 'EŞYA SEÇ' in txt() else tap('Eşya seç'); edit(0,'uzman%scanta'); shot('arama'); sh('input keyevent 111'); tap('Uzman Çantası'); see(r'\d+ (dk|sa|gün) önce',60,'canli fiyat'); time.sleep(5); shot('fiyat')
+tap('Eşya seç'); edit(0,'uzman%scanta'); shot('arama'); sh('input keyevent 111'); tap('Uzman Çantası'); see(r'\d+ (dk|sa|gün) önce',60,'canli fiyat'); time.sleep(5); shot('fiyat')
 sh('input swipe 540 1700 540 500 400'); time.sleep(3); shot('fiyat2')
-tap('Üretim'); see(r'\d+ (dk|sa|gün) önce',60,'uretim fiyati') if False else time.sleep(8); shot('uretim')
+tap('Üretim'); time.sleep(8); shot('uretim')
 for _ in range(3): sh('input swipe 540 1900 540 400 300'); time.sleep(1)
 time.sleep(1); shot('uretim2')
 sh('input swipe 540 400 540 2100 100'); sh('input swipe 540 400 540 2100 100'); time.sleep(1)
-tap('En kârlılar'); tap('Odak kullan') if False else None
+tap('En kârlılar')
 l=[s for s,_,_ in nodes() if 'karşılaştır' in s]; print(l); sh('input swipe 540 1500 540 900 300'); time.sleep(1); tap(l[0] if l else 'tarifi'); see(r'(?i)en kârlılar \(',120,'karlilar'); time.sleep(4); sh('input swipe 540 1700 540 700 300'); time.sleep(3); shot('karlilar')
 tap('Pazar'); tap('Altın') ; see('3.750 altın',60,'altin'); shot('altin')
 sh('input swipe 540 600 540 1500 200'); tap('Fırsat tara'); sh('input swipe 540 1800 540 300 300'); time.sleep(2)
