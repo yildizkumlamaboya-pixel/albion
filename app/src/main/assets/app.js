@@ -62,7 +62,7 @@ function nav(){const r=S.isl.filter(x=>x.end<=Date.now()).length;$('#nav').inner
 function draw(top){const m=$('#main'),y=m.scrollTop;nav();m.innerHTML=V[tab]();m.scrollTop=top?0:y}
 /* ---------- esya secici ---------- */
 let PK=null;
-function pick(title,f,opt){PK={f,opt:opt||{},q:'',t:0,e:opt&&opt.e!=null?opt.e:0,n:40};modal(title,`<input class="in" id="pq" placeholder="Eşya adı yaz, örneğin çanta" autocomplete="off"><div id="pf"></div><div id="pl"></div>`,true);pickDraw()}
+function pick(title,f,opt){hazir();PK={f,opt:opt||{},q:'',t:0,e:opt&&opt.e!=null?opt.e:0,n:40};modal(title,`<input class="in" id="pq" placeholder="Eşya adı yaz, örneğin çanta" autocomplete="off"><div id="pf"></div><div id="pl"></div>`,true);pickDraw()}
 function pickDraw(){const p=PK;$('#pf').innerHTML=`<div class="mt lb">Kademe</div>${chips('pt',[[0,'Hepsi'],...[3,4,5,6,7,8].map(t=>[t,'T'+t])],p.t)}<div class="lb">Efsun</div>${chips('pe',[0,1,2,3,4].map(e=>[e,'.'+e]),p.e)}`;pickList()}
 function pickList(){const p=PK;let q=fold(p.q.trim()),t=p.t,e=p.e;const m=/(?:^|\s)t?([1-8])(?:\.([0-4]))?(?=\s|$)/.exec(q);if(m){t=+m[1];if(m[2])e=+m[2];q=q.replace(m[0],' ')}
   const w=q.split(/\s+/).filter(Boolean);let r=[];

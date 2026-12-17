@@ -1,13 +1,16 @@
 'use strict';
 /* ---------- veri ---------- */
 const D=window.DB, IT=D.rows.map((r,x)=>({x,u:r[0],n:r[1],en:r[2]||r[1],c:r[3],t:r[4],e:r[5],v:r[6],k:D.kk[r[7]],w:r[8],q:r[9],slot:D.slots[r[10]],h2:r[11],
-  r:r[12].map(a=>({i:a[0].map(z=>({x:z[0],n:z[1],ret:z[2]===0?0:1})),n:a[1],f:a[2],s:a[3],p:a[4]}))}));
+  R:r[12]}));
+const RP={get(){const v=this.R.map(a=>({i:a[0].map(z=>({x:z[0],n:z[1],ret:z[2]===0?0:1})),n:a[1],f:a[2],s:a[3],p:a[4]}));Object.defineProperty(this,'r',{value:v});return v},configurable:true};
+class Esya{constructor(o){Object.assign(this,o)}}Object.defineProperty(Esya.prototype,'r',RP);for(let k=0;k<IT.length;k++)IT[k]=new Esya(IT[k]);
 const IDX=new Map(IT.map(i=>[i.u,i]));
 const CITIES=['Bridgewatch','Fort Sterling','Lymhurst','Martlock','Thetford','Caerleon','Brecilien'], BM='Black Market', ALLC=[...CITIES,BM];
 const QN=['','Normal','İyi','Seçkin','Harika','Başyapıt'], REF=['fiber','ore','rock','wood','hide'];
 const cn=c=>c===BM?'Karaborsa':c;
 const fold=s=>s.toLocaleLowerCase('tr').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ç/g,'c').replace(/i̇/g,'i').replace(/[’']/g,'');
-for(const i of IT)i.h=fold(i.n+' '+i.en.toLowerCase());
+/* arama metni ilk aramada hazirlanir, acilisi yavaslatmasin */
+let hz=0;function hazir(){if(!hz){hz=1;for(const i of IT)i.h=fold(i.n+' '+i.en.toLowerCase())}}
 function variant(i,t,e){const at=/@\d$/.test(i.u);let b=i.u.replace(/@\d$/,'');if(at)b=b.replace(/_LEVEL\d$/,'');b=b.replace(/^T\d/,'T'+t);
   return IDX.get(e?b+'@'+e:b)||(e?IDX.get(b+'_LEVEL'+e+'@'+e):null)||null}
 /* ---------- sayilar ---------- */

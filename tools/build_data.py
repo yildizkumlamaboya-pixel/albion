@@ -101,7 +101,7 @@ g = load('gamedata.json')['AO-GameData']
 tax = {t['@name']: float(t['@value']) for t in g['MarketPlace']['TaxValues']['TaxFactor']}
 db = dict(cats=CATS, kk=kk, slots=slots, rows=rows, mods=mods, farm=farm, setup=tax['setupfee'], tax=tax['transactiontax'],
           focus=float(g['ActionFocus']['CraftingEfficiency']['@bonus']), nut=float(g['ItemValueToNutrition']['@factor']), fcr=float(g['ActionFocus']['@costreductionconstant']))
-s = 'window.DB=' + json.dumps(db, ensure_ascii=False, separators=(',', ':')) + ';'
+s = 'window.DB=JSON.parse(' + json.dumps(json.dumps(db, ensure_ascii=False, separators=(',', ':')), ensure_ascii=False).replace('\u2028', '').replace('\u2029', '') + ');'
 open(out, 'w', encoding='utf-8').write(s)
 print(len(rows), 'esya', len(s)//1024, 'KB', len(farm), 'ciftlik', len(extra), 'ek'); print(collections.Counter(CATS[x['c']] if x['c']>=0 else 'ek' for x in E.values())); print(mods.keys(), tax, slots)
 print(extra[:25])

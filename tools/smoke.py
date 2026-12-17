@@ -2,8 +2,8 @@ import subprocess,re,time,sys,html
 P='com.yildiz.kervan'; n=0; fails=[]
 def sh(c): return subprocess.run(['adb','shell',c],capture_output=True,text=True).stdout
 def nodes():
-    for _ in range(4):
-        sh('uiautomator dump /sdcard/u.xml'); x=sh('cat /sdcard/u.xml')
+    for _ in range(6):
+        sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml'); x=sh('cat /sdcard/u.xml')
         if '<node' in x: break
         time.sleep(1)
     o=[]
@@ -57,7 +57,7 @@ for _ in range(50):
 print('bildirim',ok); fails+= [] if ok else ['bildirim gelmedi']
 sh('cmd statusbar expand-notifications'); time.sleep(2); shot('bildirim'); sh('cmd statusbar collapse')
 for k in range(5):
-    sh(f'am force-stop {P}'); time.sleep(2); sh(f'am start -W -n {P}/.MainActivity'); time.sleep(6 if k%2 else 3)
+    sh(f'am force-stop {P}'); time.sleep(2); sh(f'am start -W -n {P}/.MainActivity'); t0=time.time(); see('Fiyat bak',30,'acilis icerigi'); print('sure',round(time.time()-t0,1))
     l=nodes(); print('acilis',k,[(a,b) for a,b,_ in l if a.startswith('Ada') or a.startswith('T5 Uzman') or a=='Pazar'])
     if any('Hangi sunucuda' in a for a,_,_ in l): fails.append('ayar saklanmadi')
     shot(f'acilis{k}'); tap('Ada'); see('deneme',15,f'kayit kaldi {k}'); print('sonra',[(a,b) for a,b,_ in nodes() if a.startswith('Ada')])
