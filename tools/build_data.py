@@ -8,15 +8,28 @@ F = {x['UniqueName']: x for x in load('formatted/items.json')}
 aslist = lambda v: [] if v is None else v if isinstance(v, list) else [v]
 def name(i, l):
     return ((F.get(i) or {}).get('LocalizedNames') or {}).get(l)
-CATS = ['Silah','Kask','Zırh','Ayakkabı','Yan el','Pelerin','Çanta','Binek','Yemek','İksir','Ham madde','İşlenmiş madde',
-        'Artefakt','Çiftlik','Toplayıcı ekipmanı','İşçi günlüğü','Simya ve balık','Rün, ruh ve jeton','Lüks mal','İlim kitabı']
+L = {}
+for t in load('localization.json')['tmx']['body']['tu']:
+    for x in aslist(t.get('tuv')):
+        if x.get('@xml:lang') == 'TR-TR': L[t['@tuid']] = x.get('seg') or ''
+OZEL = {'fortsterling': 'Fort Sterling', 'weapons': 'Silahlar'}
+def ka(i, ust=''):
+    n = L.get('@MARKETPLACEGUI_ROLLOUT_SHOPSUBCATEGORY_' + i.upper()) or L.get('@MARKETPLACEGUI_ROLLOUT_SHOPCATEGORY_' + i.upper())
+    if n: return n
+    k = i.split('_')[-1]; return OZEL.get(k, k.capitalize())
+# oyundaki pazar agaci: kategori > alt kategori > tur
+IZIN = {'weapons','head','armors','shoes','offhands','capes','bags','mounts','consumables','crafting','artefacts','farming','gathering','furniture','other'}
+YASAK = {('consumables','other'),('consumables','silverbag'),('other','lootitem'),('other','guilds'),('other','tokens'),('other','hardcoreexpeditions'),('other','questitems'),('other','killtrophy'),('other','trash'),('other','other')}
+TREE = []
+for a in raw['shopcategories']['shopcategory']:
+    if a['@id'] not in IZIN: continue
+    TREE.append([a['@id'], L.get('@MARKETPLACEGUI_ROLLOUT_SHOPCATEGORY_' + a['@id'].upper()) or ka(a['@id']),
+        [[b['@id'], ka(b['@id']), [[g['@id'], ka(g['@id'])] for g in aslist(b.get('shopsubcategory2'))]] for b in aslist(a.get('shopsubcategory')) if (a['@id'], b['@id']) not in YASAK]])
+AI = {a[0]: (n, {b[0]: (m, {g[0]: k for k, g in enumerate(b[2])}) for m, b in enumerate(a[2])}) for n, a in enumerate(TREE)}
 def cat(i):
-    a, b = i.get('@shopcategory'), i.get('@shopsubcategory1')
-    t = {'weapons':0,'head':1,'armors':2,'shoes':3,'offhands':4,'capes':5,'bags':6,'mounts':7,'artefacts':12,'farming':13,'gathering':14}.get(a)
-    if t is not None: return t
-    if a == 'consumables': return {'food':8,'potions':9,'tomes':19}.get(b)
-    if a == 'crafting': return {'resources':10,'refinedresources':11,'alchemy':16,'fish':16,'tokens':17,'cityresources':17}.get(b)
-    if a == 'other': return {'luxurygoods':18}.get(b)
+    a = AI.get(i.get('@shopcategory'))
+    b = a and a[1].get(i.get('@shopsubcategory1'))
+    return None if not b else (a[0], b[0], b[1].get(i.get('@shopsubcategory2'), -1))
 def mid(u, e):
     e = int(e or 0)
     return f'{u}@{e}' if e and f'{u}@{e}' in F else u
@@ -52,7 +65,7 @@ for kind, v in raw.items():
         if kind == 'journalitem':
             for suf in ('_EMPTY','_FULL'):
                 j = u + suf
-                if j in F: E[j] = dict(u=j, tr=name(j,'TR-TR') or j, en=name(j,'EN-US') or j, c=15, t=int(i['@tier']), e=0, v=0., k='', w=float(i.get('@weight') or 0), q=0, r=[], slot='', h2=0)
+                if j in F: E[j] = dict(u=j, tr=name(j,'TR-TR') or j, en=name(j,'EN-US') or j, c=cat(i) or (AI['other'][0], 0, -1), t=int(i['@tier']), e=0, v=0., k='', w=float(i.get('@weight') or 0), q=0, r=[], slot='', h2=0)
             continue
         e0 = int(i.get('@enchantmentlevel') or 0)
         add(i, mid(u, e0), e0, i, kind)
@@ -85,13 +98,13 @@ for x in list(E.values()):
         for i, _, _ in r['i']:
             if i not in idx and i not in extra: extra.append(i)
 for u in extra:
-    E[u] = dict(u=u, tr=name(u,'TR-TR') or name(u,'EN-US') or u, en=name(u,'EN-US') or u, c=-1, t=int(u[1]) if u[0]=='T' and u[1].isdigit() else 0, e=0, v=0., k='', w=0., q=0, r=[], slot='', h2=0)
+    E[u] = dict(u=u, tr=name(u,'TR-TR') or name(u,'EN-US') or u, en=name(u,'EN-US') or u, c=(-1, -1, -1), t=int(u[1]) if u[0]=='T' and u[1].isdigit() else 0, e=0, v=0., k='', w=0., q=0, r=[], slot='', h2=0)
 ks = list(E); idx = {k: n for n, k in enumerate(ks)}
 kk = sorted({x['k'] for x in E.values()}); slots = sorted({x['slot'] for x in E.values()})
 rows = []
 for x in E.values():
     rr = [[[[idx[i], n] if b else [idx[i], n, 0] for i, n, b in r['i']], r['n'], r['f'], r['s'], r['p']] for r in x['r']]
-    rows.append([x['u'], x['tr'], 0 if x['en'] == x['tr'] else x['en'], x['c'], x['t'], x['e'], round(val(x['u']), 2), kk.index(x['k']), x['w'], x['q'], slots.index(x['slot']), x['h2'], rr])
+    rows.append([x['u'], x['tr'], 0 if x['en'] == x['tr'] else x['en'], x['c'][0], x['t'], x['e'], round(val(x['u']), 2), kk.index(x['k']), x['w'], x['q'], slots.index(x['slot']), x['h2'], rr, x['c'][1], x['c'][2]])
 mods = {}
 cid = {'0000':'Thetford','1000':'Lymhurst','2000':'Bridgewatch','3004':'Martlock','4000':'Fort Sterling','3003':'Caerleon','5000':'Brecilien'}
 for l in load('craftingmodifiers.json')['craftingmodifiers']['craftinglocation']:
@@ -99,10 +112,10 @@ for l in load('craftingmodifiers.json')['craftingmodifiers']['craftinglocation']
         mods[cid[l['@clusterid']]] = dict(ref=float(l['refiningbonus']['@value']), cr=float(l['craftingbonus']['@value']), m={m['@name']: float(m['@value']) for m in aslist(l['craftingmodifier'])})
 g = load('gamedata.json')['AO-GameData']
 tax = {t['@name']: float(t['@value']) for t in g['MarketPlace']['TaxValues']['TaxFactor']}
-db = dict(cats=CATS, kk=kk, slots=slots, rows=rows, mods=mods, farm=farm, setup=tax['setupfee'], tax=tax['transactiontax'],
+db = dict(tree=TREE, kk=kk, slots=slots, rows=rows, mods=mods, farm=farm, setup=tax['setupfee'], tax=tax['transactiontax'],
           focus=float(g['ActionFocus']['CraftingEfficiency']['@bonus']), nut=float(g['ItemValueToNutrition']['@factor']), fcr=float(g['ActionFocus']['@costreductionconstant']))
 s = 'window.DB=JSON.parse(' + json.dumps(json.dumps(db, ensure_ascii=False, separators=(',', ':')), ensure_ascii=False).replace('\u2028', '').replace('\u2029', '') + ');'
 open(out, 'w', encoding='utf-8').write(s)
-print(len(rows), 'esya', len(s)//1024, 'KB', len(farm), 'ciftlik', len(extra), 'ek'); print(collections.Counter(CATS[x['c']] if x['c']>=0 else 'ek' for x in E.values())); print(mods.keys(), tax, slots)
+print(len(rows), 'esya', len(s)//1024, 'KB', len(farm), 'ciftlik', len(extra), 'ek'); print(collections.Counter(TREE[x['c'][0]][1] if x['c'][0]>=0 else 'ek' for x in E.values())); print(mods.keys(), tax, slots)
 print(extra[:25])
 for q in ('T4_MAIN_SWORD','T4_MAIN_SWORD@1','T4_PLANKS_LEVEL1@1','T6_POTION_HEAL@1','T4_2H_DUALSICKLE_UNDEAD','T8_MEAT','T4_BAG','T4_WOOD'): print(q, rows[idx[q]] if q in idx else 'YOK')

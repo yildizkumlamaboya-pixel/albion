@@ -1,12 +1,16 @@
 'use strict';
 /* ---------- veri ---------- */
-const D=window.DB, IT=D.rows.map((r,x)=>({x,u:r[0],n:r[1],en:r[2]||r[1],c:r[3],t:r[4],e:r[5],v:r[6],k:D.kk[r[7]],w:r[8],q:r[9],slot:D.slots[r[10]],h2:r[11],
+const D=window.DB, IT=D.rows.map((r,x)=>({x,u:r[0],n:r[1],en:r[2]||r[1],c:r[3],t:r[4],e:r[5],v:r[6],k:D.kk[r[7]],w:r[8],q:r[9],slot:D.slots[r[10]],h2:r[11],b:r[13],g:r[14],
   R:r[12]}));
 const RP={get(){const v=this.R.map(a=>({i:a[0].map(z=>({x:z[0],n:z[1],ret:z[2]===0?0:1})),n:a[1],f:a[2],s:a[3],p:a[4]}));Object.defineProperty(this,'r',{value:v});return v},configurable:true};
 class Esya{constructor(o){Object.assign(this,o)}}Object.defineProperty(Esya.prototype,'r',RP);for(let k=0;k<IT.length;k++)IT[k]=new Esya(IT[k]);
 const IDX=new Map(IT.map(i=>[i.u,i]));
 const CITIES=['Bridgewatch','Fort Sterling','Lymhurst','Martlock','Thetford','Caerleon','Brecilien'], BM='Black Market', ALLC=[...CITIES,BM];
 const QN=['','Normal','İyi','Seçkin','Harika','Başyapıt'], REF=['fiber','ore','rock','wood','hide'];
+/* pazar agaci: D.tree=[[id,ad,[[id,ad,[[id,ad]]]]]] */
+const altAd=i=>i.c<0?'':(D.tree[i.c][2][i.b]||['',D.tree[i.c][1]])[1];
+const kAl=k=>{const a=D.tree.findIndex(x=>x[0]===k.a),A=D.tree[a],b=A&&k.b?A[2].findIndex(x=>x[0]===k.b):-1,g=b>=0&&k.g?A[2][b][2].findIndex(x=>x[0]===k.g):-1;return[a,b,g]};
+const kUy=(i,[a,b,g])=>(a<0?i.c>=0:i.c===a)&&(b<0||i.b===b)&&(g<0||i.g===g);
 const cn=c=>c===BM?'Karaborsa':c;
 const fold=s=>s.toLocaleLowerCase('tr').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ç/g,'c').replace(/i̇/g,'i').replace(/[’']/g,'');
 /* arama metni ilk aramada hazirlanir, acilisi yavaslatmasin */
@@ -34,4 +38,4 @@ function craft(item,o,mat,sell){const r=item.r[o.ri||0];if(!r)return null;const 
   const out=r.n*runs*(r.p?1+rr:1),fee=item.v*r.n*runs*D.nut*(o.fee||0)/100+r.s*runs,foc=o.focus?r.f*runs*Math.pow(D.fcr,-(o.eff||0)/100):0;
   const gross=out*(sell||0),rev=out*netSell(sell||0,o.sellMode,o.prem),profit=rev-cost-fee;
   return{rr,runs,mats,cost,miss,out,fee,foc,gross,rev,cut:gross-rev,profit,pct:cost+fee>0?profit/(cost+fee)*100:0,perFoc:foc?profit/foc:0,weight}}
-if(typeof module!=='undefined')module.exports={D,IT,IDX,variant,F,K,P,fold,craft,rrr,bonusOf,bestCity,netSell,dur,CITIES};
+if(typeof module!=='undefined')module.exports={D,IT,IDX,variant,F,K,P,fold,craft,rrr,bonusOf,bestCity,netSell,dur,CITIES,kAl,kUy,altAd};

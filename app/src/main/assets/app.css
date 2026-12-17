@@ -100,3 +100,11 @@ svg.ch{display:block;width:100%;height:auto;overflow:visible}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid3 button{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;font-size:13px;line-height:1.15;padding:8px 2px;border:2px solid transparent;border-radius:5px}.grid3 .on{border-color:#86251a;background:#f6e6c4}
 .stat{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat div{background:#f6e6c4aa;border:1px solid var(--line);border-radius:4px;padding:8px 10px;font-size:14px;color:var(--ink2)}.stat b{display:block;font-size:21px;color:var(--ink)}.stat b.pos{color:var(--green)}.stat b.neg{color:#9c2415}
+/* kategori ve yetenek */
+.iz{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin:10px 0 8px}.iz button{min-height:38px;padding:4px 8px;font-weight:700;color:#86251a;text-decoration:underline}.iz .on{color:var(--ink);text-decoration:none}.iz span{color:var(--ink2);font-size:20px}
+.kat button{background:#f6e6c488;border:1px solid var(--line);min-height:98px;justify-content:center;font-size:14px}.kat button:active{background:#f6e6c4}
+.yg{margin-top:12px}.yt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:8px;margin-top:6px;background:#f6e6c488;border:1px solid var(--line);border-radius:5px;min-height:56px}.yt>div{flex:1;min-width:0;padding-top:7px}.yt .tag{margin:0 0 0 4px}.yt>i{font:800 20px/36px Govde;color:#86251a;width:18px;text-align:center}
+.yt.on{background:#fbf0d7;border:2px solid #3f7a2c;padding:7px}.yt.on>i{color:#3f7a2c}
+.yk{width:40px;height:40px;flex:none;border-radius:50%;background:radial-gradient(#6b4a2d,#2b190e);border:2px solid #24140a;box-shadow:0 0 0 1px var(--gold2);overflow:hidden}.yk img{width:100%;height:100%;display:block}
+.ya{margin:5px 0 4px;font-size:15px}.ya em,p em,.note em{font-style:normal;font-weight:700}.y-dmg{color:#9c2415}.y-heal{color:#2f6424}.y-buff{color:#1f5a86}.y-cc{color:#6c3b96}.y-mobility{color:#8a5a08}
+.yo{font-size:14px;color:#5b3517;margin-top:2px;line-height:1.3}.seg{margin-top:4px}
