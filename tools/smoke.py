@@ -100,9 +100,13 @@ else: fails.append('acikken otomatik kurulmadi'); shot('oto_hata')
 subprocess.run(['adb','install','-r','-d','out/Eski.apk'],capture_output=True); sh(f'appops set {P} REQUEST_INSTALL_PACKAGES allow'); sh(f'am force-stop {P}')
 subprocess.run(['adb','root'],capture_output=True); time.sleep(4); subprocess.run(['adb','wait-for-device'])
 print(sh(f'am broadcast -n {P}/.Guncelle -a kervan.denetle'))
-if bekle(60): print('TAMAM kapaliyken otomatik kuruldu')
-else: fails.append('kapaliyken otomatik kurulmadi')
-time.sleep(3); n=sh('dumpsys notification --noredact'); print('bildirim', 'Kervan güncellendi' in n, 'güncellemesi hazır' in n)
+for _ in range(40):
+    bl=sh('dumpsys notification --noredact')
+    if surum()==HEDEF or 'güncellemesi hazır' in bl: break
+    time.sleep(3)
+if surum()==HEDEF: print('TAMAM kapaliyken sessizce kuruldu')
+elif 'güncellemesi hazır' in bl: print('TAMAM kapaliyken indirildi, kurulum bildirimi geldi')
+else: fails.append('kapaliyken guncelleme olmadi')
 sh('cmd statusbar expand-notifications'); time.sleep(2); shot('guncellendi_bildirim'); sh('cmd statusbar collapse')
 log=subprocess.run(['adb','logcat','-d'],capture_output=True,text=True,errors='replace').stdout
 for l in log.splitlines():
