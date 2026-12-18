@@ -37,7 +37,7 @@ surum=lambda: int((re.search(r'versionCode=(\d+)',sh(f'dumpsys package {P}')) or
 import os
 HEDEF=int(os.environ['GITHUB_RUN_NUMBER'])
 # 1) eski surumden kendini guncelleme
-print('eski surum',surum()); sh(f'am start -W -n {P}/.MainActivity'); see('Hangi sunucuda',60,'eski acilis'); tap('Avrupa'); tap('Başla'); see('Yeni sürüm hazır',60,'guncelleme bulundu'); shot('guncelleme')
+print('eski surum',surum()); sh(f'am start -W -n {P}/.MainActivity'); see('Hangi sunucuda',60,'eski acilis'); tap('Avrupa'); tap('Başla'); see('Yeni sürüm hazır',150,'guncelleme bulundu'); shot('guncelleme')
 tap('Şimdi güncelle'); time.sleep(4); shot('guncelleme_izin'); sh(f'appops set {P} REQUEST_INSTALL_PACKAGES allow'); sh('input keyevent 4'); time.sleep(5); shot('guncelleme_onay')
 for _ in range(12):
     if surum()==HEDEF: break
@@ -55,7 +55,7 @@ print(sh(f'am start -W -n {P}/.MainActivity')); see('Hangi sunucuda',60,'acilis'
 tap('Avrupa'); tap('Başla'); shot('pazar')
 tap('Eşya seç'); edit(0,'uzman%scanta'); shot('arama'); sh('input keyevent 111'); tap('Uzman Çantası'); see(r'\d+ (dk|sa|gün) önce',60,'canli fiyat'); time.sleep(5); shot('fiyat')
 sh('input swipe 540 1700 540 500 400'); time.sleep(3); shot('fiyat2')
-sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); time.sleep(1); tap('Kapat'); tap('Eşya seç'); time.sleep(2); shot('kategori'); tap('Hepsi'); time.sleep(2); shot('kategori2'); tap('Silahlar',last=True); time.sleep(2); edit(0,'genis%skilici'); sh('input keyevent 111'); time.sleep(1); tap('Ehil Geniş Kılıcı') ; time.sleep(4); tap('Bilgi ve yetenekler'); see('Eşya gücü',15,'bilgi sayfasi'); sh('input swipe 540 1700 540 600 300'); time.sleep(2); tap('Kahraman Darbesi'); see('Hedeflenen düşmana',10,'yetenek aciklamasi'); time.sleep(3); shot('yetenek')
+sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); time.sleep(1); tap('Kapat'); tap('Eşya seç'); time.sleep(2); shot('kategori'); edit(0,'genis%skilici'); sh('input keyevent 111'); time.sleep(1); tap('Ehil Geniş Kılıcı') ; time.sleep(4); tap('Bilgi ve yetenekler'); see('Eşya gücü',15,'bilgi sayfasi'); sh('input swipe 540 1700 540 600 300'); time.sleep(2); tap('Kahraman Darbesi'); see('Hedeflenen düşmana',10,'yetenek aciklamasi'); time.sleep(3); shot('yetenek')
 tap('Üretim'); time.sleep(8); shot('uretim')
 for _ in range(3): sh('input swipe 540 1900 540 400 300'); time.sleep(1)
 time.sleep(1); shot('uretim2')
@@ -78,7 +78,7 @@ for _ in range(50):
 print('bildirim',ok); fails+= [] if ok else ['bildirim gelmedi']
 sh('cmd statusbar expand-notifications'); time.sleep(2); shot('bildirim'); sh('cmd statusbar collapse')
 for k in range(5):
-    sh(f'am force-stop {P}'); time.sleep(2); sh(f'am start -W -n {P}/.MainActivity'); t0=time.time(); see('Fiyat bak',30,'acilis icerigi'); print('sure',round(time.time()-t0,1))
+    sh(f'am force-stop {P}'); time.sleep(2); sh(f'am start -W -n {P}/.MainActivity'); t0=time.time(); see('Eşya ara',30,'acilis icerigi'); print('sure',round(time.time()-t0,1))
     l=nodes(); print('acilis',k,[(a,b) for a,b,_ in l if a.startswith('Ada') or a.startswith('T5 Uzman') or a=='Pazar'])
     if any('Hangi sunucuda' in a for a,_,_ in l): fails.append('ayar saklanmadi')
     shot(f'acilis{k}'); tap('Ada'); see('deneme',15,f'kayit kaldi {k}'); print('sonra',[(a,b) for a,b,_ in nodes() if a.startswith('Ada')])

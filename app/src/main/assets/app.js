@@ -134,7 +134,7 @@ function ticHesap(){const s=S.tic,lim=Date.now()-s.age*36e5,ok=(p,d)=>p>0&&d>=li
   all.sort((x,y)=>y.g-x.g);Z.res=all.slice(0,600)}
 const SIRA={kar:(a,b)=>b.g-a.g,yuzde:(a,b)=>b.pct-a.pct,kg:(a,b)=>b.kg-a.kg,hacim:(a,b)=>(b.vol||0)-(a.vol||0)||b.g-a.g};
 function ticGoster(){const s=S.tic,gor=new Set(),o=[];for(const r of Z.res.filter(x=>(!s.from||x.a===s.from)&&(!s.to||x.b===s.to)).sort(SIRA[s.sort])){if(gor.has(r.i.u))continue;gor.add(r.i.u);o.push(r);if(o.length>=40)break}
-  o.sort((a,b)=>(a.infl?1:0)-(b.infl?1:0));const eks=o.filter(x=>x.vol==null&&!x.mq);if(eks.length){eks.forEach(x=>x.mq=1);marks(eks,x=>x.i.u,x=>x.b,x=>x.p2,()=>1).then(()=>{if(tab==='pazar'&&sub.pazar==='ticaret')draw()})}return o}
+  o.sort((a,b)=>(a.infl||a.vol===0?1:0)-(b.infl||b.vol===0?1:0));const eks=o.filter(x=>x.vol==null&&!x.mq);if(eks.length){eks.forEach(x=>x.mq=1);marks(eks,x=>x.i.u,x=>x.b,x=>x.p2,()=>1).then(()=>{if(tab==='pazar'&&sub.pazar==='ticaret')draw()})}return o}
 const yolTag=r=>`${kirmizi(r.a,r.b)?'<span class="tag w">Kırmızı bölge yolu</span>':''}${r.infl?'<span class="tag w">Fiyat şişkin olabilir</span>':''}${r.vol!=null?`<span class="tag ${r.vol>=10?'g':''}">Günde ~${F(r.vol)} satış</span>`:''}`;
 function vTicaret(){const s=S.tic,n=pool(s.k,s.t,s.e).length,key=S.srv+JSON.stringify([s.k,s.t,s.e]);if(Z.key!==key&&!Z.busy&&!Z.err&&n&&n<=ENCOK)setTimeout(ticaret);
   const o=Z.res&&Z.key===key?ticGoster():null;
@@ -272,7 +272,7 @@ let UP=null,upElle=0,upSon=0;
 const upKart=()=>UP?`<div class="gun"><div><b>Yeni sürüm hazır: ${esc(UP.ad)}</b>${UP.not?`<p>${esc(UP.not)}</p>`:''}</div><div class="row mt"><button class="b2" ${A('upsonra')}>Sonra</button><button class="btn" ${A('upkur')} ${UP.k?'disabled':''}>${UP.k?'Kuruluyor':'Şimdi güncelle'}</button></div></div>`:'';
 const upBak=()=>{if(N&&N.checkUpdate){upSon=Date.now();N.checkUpdate()}};
 window.__guncel=o=>{const el=upElle;upElle=0;if(o.d==='hazir'){UP={ad:`${o.ad}.${o.kod}`,not:o.not};if(el&&$('#modal').classList.contains('on'))closeM();if(!$('#modal').classList.contains('on'))draw();if(el)$('#main').scrollTop=0}
-  else if(o.d==='guncel'){if(el)toast('Uygulama güncel')}else if(o.d==='hata'){if(el)toast('Güncelleme sunucusuna ulaşılamadı')}
+  else if(o.d==='guncel'){if(el)toast('Uygulama güncel')}else if(o.d==='hata'){if(el)toast('Güncelleme sunucusuna ulaşılamadı');else if(!upBak.tekrar){upBak.tekrar=1;setTimeout(upBak,6e4)}}
   else{if(UP)UP.k=0;draw();toast(o.d==='izin'?'Kervan için kuruluma izin ver, sonra geri dön':o.d==='vazgec'?'Güncelleme iptal edildi':'Güncelleme kurulamadı, tekrar dene')}};
 /* ================= AYAR ================= */
 function settings(){modal('Ayarlar',`<div class="lb">Sunucun</div>${chips('srv',Object.entries(SN),S.srv)}${tog('prem',S.prem,'Premium hesap',`Pazar vergisi %${n1.format(taxOf(S.prem)*100)}, işlem ücreti %2,5`)}<div class="lb mt">Uğradığın şehirler</div>${chips('zci',ALLC.map(c=>[c,cn(c)]),[...S.cities,...(S.bm!==false?[BM]:[])])}
