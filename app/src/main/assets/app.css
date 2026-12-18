@@ -111,3 +111,5 @@ svg.ch{display:block;width:100%;height:auto;overflow:visible}
 .filt{background:#f6e6c488;border:1px solid var(--line);border-radius:5px;padding:10px 10px 0;margin:10px 0 4px}.filt .f{margin-bottom:8px}
 .yol{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:2px}.yol span:first-child:after{content:" →";color:var(--ink2)}
 details.ek{margin:6px 0 4px;border:1px solid var(--line);border-radius:5px;background:#f6e6c466;padding:0 10px}details.ek summary{min-height:46px;display:flex;align-items:center;font-weight:700;color:#5b3517;list-style:none;cursor:pointer}details.ek summary:before{content:"▸";margin-right:8px;color:#86251a}details.ek[open] summary:before{content:"▾"}details.ek[open]{padding-bottom:6px}
+.plan{margin:0;padding-left:22px}.plan li{margin:4px 0 12px;font-size:16px}.plan li::marker{font:700 17px Baslik;color:#86251a}.plan li>b{display:block;font:700 16px Baslik;color:#4a2410;margin-bottom:4px}.plan div{margin:4px 0;line-height:1.35}.yer{font-weight:800;color:#86251a;font-size:17px}
+.yol3{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:2px}.yol3 span:not(:last-child):after{content:" →";color:var(--ink2)}
