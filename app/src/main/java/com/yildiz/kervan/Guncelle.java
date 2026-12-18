@@ -1,6 +1,6 @@
 package com.yildiz.kervan;
 
-import android.app.PendingIntent;
+import android.app.*;
 import android.content.*;
 import android.content.pm.*;
 import android.net.Uri;
@@ -44,12 +44,29 @@ public class Guncelle extends BroadcastReceiver {
     StringBuilder s = new StringBuilder(); for (byte x : m.digest()) s.append(String.format("%02x", x)); return s.toString();
   }
 
-  /** Arka planda calisir. */
-  static synchronized void denetle(Context c) {
+  static final String DENETLE = "kervan.denetle", KANAL = "guncelleme";
+
+  /** Uygulama kapaliyken de gunde iki kez yeni surume bakar. */
+  static void planla(Context c) {
+    AlarmManager am = c.getSystemService(AlarmManager.class);
+    PendingIntent p = PendingIntent.getBroadcast(c, 77, new Intent(c, Guncelle.class).setAction(DENETLE), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    am.setInexactRepeating(AlarmManager.ELAPSED_REALTIME, android.os.SystemClock.elapsedRealtime() + AlarmManager.INTERVAL_HOUR, AlarmManager.INTERVAL_HALF_DAY, p);
+  }
+  static boolean oto(Context c) { return c.getSharedPreferences("gun", 0).getBoolean("oto", true); }
+
+  static void bildir(Context c, int id, String baslik, String metin, PendingIntent dokun) {
+    NotificationManager nm = c.getSystemService(NotificationManager.class);
+    nm.createNotificationChannel(new NotificationChannel(KANAL, "Güncellemeler", NotificationManager.IMPORTANCE_DEFAULT));
+    if (dokun == null) dokun = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE);
+    nm.notify(id, new Notification.Builder(c, KANAL).setSmallIcon(R.drawable.ic_stat).setColor(0xff86251a).setContentTitle(baslik).setContentText(metin).setContentIntent(dokun).setAutoCancel(true).build());
+  }
+
+  /** Yeni surum indirildiyse true. Arka planda calisir. */
+  static synchronized boolean denetle(Context c) {
     try {
       JSONObject s = new JSONObject(MainActivity.read(ac(KOK + "surum.json").getInputStream()));
       int kod = s.getInt("kod");
-      if (kod <= BuildConfig.VERSION_CODE) { dosya(c).delete(); haber("guncel", null); return; }
+      if (kod <= BuildConfig.VERSION_CODE) { dosya(c).delete(); haber("guncel", null); return false; }
       File f = dosya(c); String oz = s.getString("sha256");
       if (!f.exists() || !ozet(f).equals(oz)) {
         File g = new File(c.getCacheDir(), "yeni.tmp");
@@ -60,8 +77,8 @@ public class Guncelle extends BroadcastReceiver {
         PackageInfo p = c.getPackageManager().getPackageArchiveInfo(g.getPath(), 0);
         if (p == null || !c.getPackageName().equals(p.packageName) || !g.renameTo(f)) { g.delete(); throw new IOException("paket okunamadi"); }
       }
-      haber("hazir", s);
-    } catch (Exception e) { Log.w("Kervan", "guncelleme: " + e); haber("hata", null); }
+      haber("hazir", s); return true;
+    } catch (Exception e) { Log.w("Kervan", "guncelleme: " + e); haber("hata", null); return false; }
   }
 
   static void kur(MainActivity a) {
@@ -71,7 +88,16 @@ public class Guncelle extends BroadcastReceiver {
       return;
     }
     izinBekliyor = false;
-    a.arka(() -> {
+    a.arka(() -> oturum(a));
+  }
+
+  /** Arka planda kurulum: izin yoksa bildirimle haber verir. */
+  static void kurArka(Context c) {
+    if (!c.getPackageManager().canRequestPackageInstalls()) { bildir(c, 78, "Kervan güncellemesi hazır", "Kurmak için dokun", null); return; }
+    oturum(c);
+  }
+
+  static void oturum(Context a) {
       try {
         File f = dosya(a);
         PackageInstaller pi = a.getPackageManager().getPackageInstaller();
@@ -87,14 +113,19 @@ public class Guncelle extends BroadcastReceiver {
           s.commit(PendingIntent.getBroadcast(a, id, new Intent(a, Guncelle.class), fl).getIntentSender());
         }
       } catch (Exception e) { Log.e("Kervan", "kurulum", e); haber("kurhata", null); }
-    });
   }
 
   @Override public void onReceive(Context c, Intent i) {
+    if (DENETLE.equals(i.getAction())) {
+      if (!oto(c)) return;
+      PendingResult r = goAsync(); Context ap = c.getApplicationContext();
+      new Thread(() -> { try { if (denetle(ap) && act.get() == null) kurArka(ap); } finally { r.finish(); } }).start();
+      return;
+    }
     int st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
     if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
       Intent onay = i.getParcelableExtra(Intent.EXTRA_INTENT); MainActivity a = act.get();
-      if (onay != null) { if (a != null) a.startActivity(onay); else c.startActivity(onay.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+      if (onay != null) { if (a != null && a.onde) a.startActivity(onay); else bildir(c, 78, "Kervan güncellemesi hazır", "Kurmak için dokun", PendingIntent.getActivity(c, 79, onay.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)); }
     } else if (st == PackageInstaller.STATUS_FAILURE_ABORTED) haber("vazgec", null);
     else if (st != PackageInstaller.STATUS_SUCCESS) { Log.e("Kervan", "kurulum " + st + " " + i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)); haber("kurhata", null); }
   }

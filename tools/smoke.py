@@ -38,7 +38,7 @@ import os
 HEDEF=int(os.environ['GITHUB_RUN_NUMBER'])
 # 1) eski surumden kendini guncelleme
 print('eski surum',surum()); sh(f'am start -W -n {P}/.MainActivity'); see('Hangi sunucuda',60,'eski acilis'); tap('Avrupa'); tap('Başla'); see('Yeni sürüm hazır',150,'guncelleme bulundu'); shot('guncelleme')
-tap('Şimdi güncelle'); time.sleep(4); shot('guncelleme_izin'); sh(f'appops set {P} REQUEST_INSTALL_PACKAGES allow'); sh('input keyevent 4'); time.sleep(5); shot('guncelleme_onay')
+tap('Şimdi güncelle',tries=2) if 'Şimdi güncelle' in txt() else None; time.sleep(4); shot('guncelleme_izin'); sh(f'appops set {P} REQUEST_INSTALL_PACKAGES allow'); sh('input keyevent 4'); time.sleep(5); shot('guncelleme_onay')
 for _ in range(12):
     if surum()==HEDEF: break
     l=[b for s,b,_ in nodes() if s.strip().lower() in('update','güncelle','install')]
@@ -47,7 +47,10 @@ for _ in range(12):
 print('yeni surum',surum(),'hedef',HEDEF)
 if surum()!=HEDEF: fails.append('guncelleme kurulmadi'); subprocess.run(['adb','install','-r','out/Kervan.apk'])
 else: print('TAMAM guncelleme kuruldu')
-time.sleep(3); sh(f'am start -W -n {P}/.MainActivity'); see('Eşya ara',60,'guncelleme sonrasi veri duruyor'); tap('Ayarlar'); time.sleep(1); shot('guncelleme_sonra')
+for _ in range(10):
+    time.sleep(4); sh(f'am start -W -n {P}/.MainActivity'); time.sleep(4)
+    if 'Eşya ara' in txt(): break
+see('Eşya ara',30,'guncelleme sonrasi veri duruyor'); tap('Ayarlar'); time.sleep(1); shot('guncelleme_sonra')
 sh(f'pm clear {P}'); time.sleep(2)
 # 2) genel tur
 sh(f'pm grant {P} android.permission.POST_NOTIFICATIONS')
@@ -83,6 +86,24 @@ for k in range(5):
     if any('Hangi sunucuda' in a for a,_,_ in l): fails.append('ayar saklanmadi')
     shot(f'acilis{k}'); tap('Ada'); see('deneme',15,f'kayit kaldi {k}'); print('sonra',[(a,b) for a,b,_ in nodes() if a.startswith('Ada')])
 tap('Ayarlar'); time.sleep(1); shot('ayarlar')
+# 3) tam otomatik: izin verilmisken eski surumu acinca dokunmadan kurmali
+def bekle(t):
+    for _ in range(t):
+        if surum()==HEDEF: return True
+        time.sleep(3)
+    return False
+sh('input keyevent KEYCODE_HOME'); print(subprocess.run(['adb','install','-r','-d','out/Eski.apk'],capture_output=True,text=True).stdout[-60:])
+sh(f'appops set {P} REQUEST_INSTALL_PACKAGES allow'); print('geri yuklendi',surum()); sh(f'am start -W -n {P}/.MainActivity')
+if bekle(60): print('TAMAM acikken otomatik kuruldu')
+else: fails.append('acikken otomatik kurulmadi'); shot('oto_hata')
+# 4) uygulama kapaliyken arka plan denetimi
+subprocess.run(['adb','install','-r','-d','out/Eski.apk'],capture_output=True); sh(f'appops set {P} REQUEST_INSTALL_PACKAGES allow'); sh(f'am force-stop {P}')
+subprocess.run(['adb','root'],capture_output=True); time.sleep(4); subprocess.run(['adb','wait-for-device'])
+print(sh(f'am broadcast -n {P}/.Guncelle -a kervan.denetle'))
+if bekle(60): print('TAMAM kapaliyken otomatik kuruldu')
+else: fails.append('kapaliyken otomatik kurulmadi')
+time.sleep(3); n=sh('dumpsys notification --noredact'); print('bildirim', 'Kervan güncellendi' in n, 'güncellemesi hazır' in n)
+sh('cmd statusbar expand-notifications'); time.sleep(2); shot('guncellendi_bildirim'); sh('cmd statusbar collapse')
 log=subprocess.run(['adb','logcat','-d'],capture_output=True,text=True,errors='replace').stdout
 for l in log.splitlines():
     if 'Process: '+P in l or re.search(r'Kervan.*(ERROR).*(Uncaught|Error)',l): fails.append(l[-200:])

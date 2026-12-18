@@ -34,6 +34,8 @@ public class MainActivity extends Activity {
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
     Guncelle.act = new java.lang.ref.WeakReference<>(this);
+    Guncelle.planla(getApplicationContext());
+    getSystemService(android.app.NotificationManager.class).cancel(78);
     FrameLayout root = new FrameLayout(this);
     root.setBackgroundColor(0xff1b110a);
     web = new WebView(this);
@@ -64,9 +66,11 @@ public class MainActivity extends Activity {
 
   void js(String c) { runOnUiThread(() -> { if (web != null) web.evaluateJavascript(c, null); }); }
 
-  @Override protected void onResume() { super.onResume(); js("window.__resume&&__resume()");
+  @Override protected void onResume() { super.onResume(); onde = true; js("window.__resume&&__resume()");
     if (Guncelle.izinBekliyor && getPackageManager().canRequestPackageInstalls()) Guncelle.kur(this); else Guncelle.izinBekliyor = false; }
   void arka(Runnable r) { pool.execute(r); }
+  boolean onde;
+  @Override protected void onPause() { onde = false; super.onPause(); }
   @Override protected void onDestroy() { pool.shutdownNow(); WebView w = web; web = null; if (w != null) w.destroy(); super.onDestroy(); }
   @Override public void onBackPressed() {
     web.evaluateJavascript("!!(window.__back&&__back())", r -> { if (!"true".equals(r)) moveTaskToBack(true); });
@@ -118,6 +122,8 @@ public class MainActivity extends Activity {
     }
 
     @JavascriptInterface public void checkUpdate() { pool.execute(() -> Guncelle.denetle(getApplicationContext())); }
+    @JavascriptInterface public boolean canInstall() { return getPackageManager().canRequestPackageInstalls(); }
+    @JavascriptInterface public void setAuto(boolean b) { getSharedPreferences("gun", 0).edit().putBoolean("oto", b).apply(); }
     @JavascriptInterface public void installUpdate() { runOnUiThread(() -> Guncelle.kur(MainActivity.this)); }
 
     @JavascriptInterface public void schedule(String json) { Alarm.set(getApplicationContext(), json); }
