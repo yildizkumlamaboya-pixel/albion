@@ -135,7 +135,7 @@ function ticHesap(){const s=S.tic,lim=Date.now()-s.age*36e5,ok=(p,d)=>p>0&&d>=li
 const SIRA={kar:(a,b)=>b.gr-a.gr,yuzde:(a,b)=>b.pr-a.pr,kg:(a,b)=>b.gr/(b.i.w||1)-a.gr/(a.i.w||1),hacim:(a,b)=>(b.vol||0)-(a.vol||0)||b.gr-a.gr};let TG=[];
 /* ilan fiyati son 7 gunluk ortalamanin cok ustundeyse kar ortalamaya gore hesaplanir */
 const gk=x=>{if(x.av&&x.p2>x.av*1.5){x.gr=x.g-(netSell(x.p2,x.m,S.prem)-netSell(x.av,x.m,S.prem));x.pr=x.pct*x.gr/x.g}else{x.gr=x.g;x.pr=x.pct}return x};
-function ticGoster(){const s=S.tic,gor=new Set(),o=[];for(const r of Z.res.filter(x=>(!s.from||x.a===s.from)&&(!s.to||x.b===s.to)).map(gk).filter(x=>x.gr>0&&x.vol!==0).sort(SIRA[s.sort])){if(gor.has(r.i.u))continue;gor.add(r.i.u);o.push(r);if(o.length>=40)break}
+function ticGoster(){const s=S.tic,gor=new Set(),o=[];for(const r of Z.res.filter(x=>(!s.from||x.a===s.from)&&(!s.to||x.b===s.to)).map(gk).filter(x=>x.gr>0&&!(x.vol<1)).sort(SIRA[s.sort])){if(gor.has(r.i.u))continue;gor.add(r.i.u);o.push(r);if(o.length>=40)break}
   o.sort((a,b)=>(a.vol==null?1:0)-(b.vol==null?1:0));TG=o;const eks=o.filter(x=>x.vol==null&&!x.mq);if(eks.length){eks.forEach(x=>x.mq=1);marks(eks,x=>x.i.u,x=>x.b,x=>x.p2,()=>1).then(()=>{if(tab==='pazar'&&!$('#modal').classList.contains('on'))draw()})}return o}
 const yolTag=r=>`${kirmizi(r.a,r.b)?'<span class="tag w">Kırmızı bölge yolu</span>':''}${r.gr<r.g?'<span class="tag">Ortalama fiyatla</span>':''}${r.vol!=null?`<span class="tag ${r.vol>=10?'g':''}">Günde ~${F(r.vol)} satış</span>`:''}`;
 function oneriKart(){const s=S.tic,key=S.srv+JSON.stringify([s.k,s.t,s.e]),n=pool(s.k,s.t,s.e).length;if(Z.key!==key&&!Z.busy&&!Z.err&&n&&n<=ENCOK)setTimeout(ticaret);const o=Z.res&&Z.key===key?ticGoster().filter(x=>x.vol!=null).slice(0,3):null;
@@ -188,7 +188,7 @@ async function gold(){G={d:null,busy:1,err:''};draw();try{const j=await api('gol
 V.uretim=()=>seg('sub',[['hesap','Hesapla'],['karli','En kârlılar']],sub.uretim)+(sub.uretim==='hesap'?vHesap():vKarli());
 let C={busy:0,err:'',load:''};
 const cst=(c,u)=>{const ok=c==='auto'?S.cities:[c];let b=null;for(const x of ok){const p=pr(u,x,1),v=S.craft.buyMode==='order'?p.b*(1+D.setup):p.s,d=S.craft.buyMode==='order'?p.bd:p.sd;if(v&&(!b||v<b.p))b={p:v,c:x,d}}return b};
-const sst=(c,u,avm)=>{const l=c==='auto'?[...S.cities,...(S.bm!==false?[BM]:[])]:[c];let b=null;for(const x of l){const p=pr(u,x,1),now=S.craft.sellMode==='now'||x===BM,v=now?p.b:p.s,d=now?p.bd:p.sd;if(v){const av=avm&&avm[x],ilan=av&&v>av*1.5?v:0;if(ilan)v=Math.round(av);const m=now?'now':'order',n=netSell(v,m,S.prem);if(!b||n>b.n)b={p:v,c:x,d,m,n,ilan}}}return b};
+const sst=(c,u,avm)=>{const l=c==='auto'?[...S.cities,...(S.bm!==false?[BM]:[])]:[c];let b=null;for(const x of l){const p=pr(u,x,1),now=S.craft.sellMode==='now'||x===BM,d=now?p.bd:p.sd;let v=now?p.b:p.s;if(v){const av=avm&&avm[x],ilan=av&&v>av*1.5?v:0;if(ilan)v=Math.round(av);const m=now?'now':'order',n=netSell(v,m,S.prem);if(!b||n>b.n)b={p:v,c:x,d,m,n,ilan}}}return b};
 const copt=(i,city)=>{const c=S.craft;return{qty:Math.max(1,c.qty),city:city||(c.city==='auto'?bestCity(i):c.city),focus:c.focus?1:0,daily:c.daily,fee:c.fee,eff:c.eff,ri:Math.min(c.ri,i.r.length-1),prem:S.prem,sellMode:c.sellMode}};
 function vHesap(){const c=S.craft,i=IDX.get(c.u)||IDX.get('T4_BAG');if(C.load!==S.srv+i.u)setTimeout(loadCraft);const o=copt(i),b=sst(c.sell,i.u,C.av&&C.av.u===i.u?C.av.m:null),sp=c.ov[i.u]||(b?b.p:0);if(b&&!c.ov[i.u])o.sellMode=b.m;
   const src={},nere={},r=craft(i,o,m=>{if(c.ov[m.u]){src[m.u]='senin fiyatın';return c.ov[m.u]}const x=cst(c.buy,m.u);if(x){src[m.u]=cn(x.c)+', '+age(x.d);nere[m.u]=x.c}return x?x.p:0},sp);
@@ -222,7 +222,7 @@ async function best(){const s=S.best,its=pool(s.k,s.t,s.e,1),key=S.srv+JSON.stri
     for(const i of its){const b=sst(S.craft.sell,i.u);if(!b||b.d<lim)continue;let top=null;for(let k=0;k<i.r.length;k++){const o=copt(i,bestCity(i));o.ri=k;o.qty=i.r[k].n*100;o.sellMode=b.m;let old=b.d;const al=[];const r=craft(i,o,m=>{const x=cst(S.craft.buy,m.u);if(x){old=Math.min(old,x.d);al.push(x.c)}return x&&x.d>=lim?x.p:0},b.p);if(r.miss||r.profit<=0)continue;const one=r.profit/r.out;if(!top||one>top.one)top={i,b,city:o.city,one,pct:r.pct,pf:r.perFoc,d:old,al,ri:k}}if(top)res.push(top)}
     const key=r=>Y.foc?r.pf:r.pct;res.sort((a,b)=>key(b)-key(a));let r=res.slice(0,150);await marks(r,x=>x.i.u,x=>x.b.c,x=>x.b.p,()=>1);
     for(const x of r)if(x.av&&x.b.p>x.av*1.5){const one=x.one-(netSell(x.b.p,x.b.m,S.prem)-netSell(x.av,x.b.m,S.prem)),k=one/x.one;x.ilan=x.b.p;x.sat=x.av;x.pct*=k;x.pf*=k;x.one=one}
-    r=r.filter(x=>x.one>0&&x.vol!==0);r.sort((a,b)=>key(b)-key(a));Y.res=r.slice(0,40)}catch(e){Y.err=e.message}Y.busy=0;if(tab==='uretim'){draw();if(sub.uretim==='karli')sonuca()}}
+    r=r.filter(x=>x.one>0&&!(x.vol<1));r.sort((a,b)=>key(b)-key(a));Y.res=r.slice(0,40)}catch(e){Y.err=e.message}Y.busy=0;if(tab==='uretim'){draw();if(sub.uretim==='karli')sonuca()}}
 /* ================= DEFTER ================= */
 const ACTS=['Toplama','Zindan','Ticaret','Üretim','PvP','Şöhret kasma','Ada','Diğer'];let dr=7,ed=null;
 const day0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return+d};
@@ -309,7 +309,7 @@ window.__back=()=>{if($('#modal').classList.contains('on')){if(SBI)ACT.sgeri();e
 const tgl=(a,v)=>{v=isNaN(v)?v:+v;const k=a.indexOf(v);k<0?a.push(v):a.splice(k,1)};
 const cv=(t,e)=>{const i=IDX.get(S.craft.u),v=variant(i,t,e)||variant(i,t,0);if(v&&v.r.length){S.craft.u=v.u;S.craft.ri=0;save();draw()}};
 const reS=()=>{const m=$('#modal .bd'),y=m?m.scrollTop:0;S.srv&&!first.on?settings():first();const n=$('#modal .bd');n&&(n.scrollTop=y)};
-const ACT={tab:d=>{tab=d.v;draw(1)},sub:d=>{sub[tab]=d.v;draw(1)},close:closeM,yes:()=>{const f=askF;askF=null;f&&f()},settings,
+const ACT={tab:d=>{tab=d.v;draw(1)},sub:d=>{if(tab==='pazar'&&d.v==='fiyat'&&sub.pazar==='fiyat')M.u=null;sub[tab]=d.v;draw(1)},close:closeM,yes:()=>{const f=askF;askF=null;f&&f()},settings,
  srv:d=>{const o=S.srv;S.srv=d.v;if(o!==d.v){Z={res:null,busy:0,p:0,err:''};U={res:null,busy:0,p:0,err:''};Y.res=O.res=null;LV={d:null,busy:0,err:'',srv:'',t:0};G={d:null,busy:0,err:''};C.load='';M.u=null;M.h=null}save();reS()},prem:()=>{S.prem=!S.prem;save();reS()},go:()=>{first.on=0;closeM()},
  find:()=>pick('Eşya seç',i=>{closeM();openItem(i.u)}),open:d=>{if($('#modal').classList.contains('on'))closeM();M.q=+d.q||1;openItem(d.u)},mback:()=>{M.u=null;if(M.geri){sub.pazar=M.geri;M.geri=''}draw(1)},mref:()=>openItem(M.u,true),fav:()=>{const k=S.fav.indexOf(M.u);k<0?S.fav.unshift(M.u):S.fav.splice(k,1);save();draw();toast(k<0?'Favorilere eklendi':'Favorilerden çıkarıldı')},
  favref:async()=>{toast('Fiyatlar yenileniyor');try{await prices(S.fav,[1],true);draw()}catch(e){toast(e.message)}},mt:d=>{const i=IDX.get(M.u),v=variant(i,+d.v,i.e)||variant(i,+d.v,0);v&&openItem(v.u)},me:d=>{const v=variant(IDX.get(M.u),IDX.get(M.u).t,+d.v);v&&openItem(v.u)},mq:d=>{M.q=+d.v;openItem(M.u)},
