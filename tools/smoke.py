@@ -61,7 +61,7 @@ print(sh(f'am start -W -n {P}/.MainActivity')); see('Hangi sunucuda',60,'acilis'
 tap('Avrupa'); tap('Başla'); shot('pazar')
 see('Bugünün önerileri|BUGÜNÜN ÖNERİLERİ',30,'pazar ana sayfa'); edit(0,'uzman%scanta'); see('eşya',10,'arama sonucu'); shot('arama'); sh('input keyevent 111'); time.sleep(1); tap('Uzman Çantası'); see(r'\d+ (dk|sa|gün) önce',60,'canli fiyat'); time.sleep(5); shot('fiyat')
 sh('input swipe 540 1700 540 500 400'); time.sleep(3); shot('fiyat2')
-tap('Fiyat alarmı'); see('Ne zaman haber',15,'alarm formu'); edit(0,'2000000000'); sh('input keyevent 111'); time.sleep(1); shot('alarm_form'); tap('Alarmı kur'); see('Fiyat alarmların|FİYAT ALARMLARIN',15,'alarm listesi'); time.sleep(4); shot('alarmlar')
+sh('input swipe 540 600 540 2100 150'); sh('input swipe 540 600 540 2100 150'); time.sleep(1); tap('Fiyat alarmı'); see('Ne zaman haber',15,'alarm formu'); edit(0,'2000000000'); sh('input keyevent 111'); time.sleep(1); shot('alarm_form'); tap('Alarmı kur'); see('Fiyat alarmların|FİYAT ALARMLARIN',15,'alarm listesi'); time.sleep(4); shot('alarmlar')
 tap('Fiyatları şimdi kontrol et'); ok=False
 for _ in range(30):
     if 'Fiyat alarmı' in sh('dumpsys notification --noredact'): ok=True; break
@@ -80,7 +80,7 @@ time.sleep(1); shot('uretim2')
 sh('input swipe 540 400 540 2100 100'); sh('input swipe 540 400 540 2100 100'); time.sleep(1)
 tap('En kârlılar')
 see(r'(?i)en kârlılar \(\d',240,'karlilar otomatik'); time.sleep(4); sh('input swipe 540 1700 540 700 300'); time.sleep(3); shot('karlilar')
-tap('Pazar'); see(r'adet başı',240,'bugunun onerileri'); time.sleep(5); shot('oneriler_ana'); tap('adet başı'); see('Adet başı kâr',20,'ticaret ayrinti'); time.sleep(2); shot('ticaret_ayrinti'); sh('input keyevent 4'); time.sleep(1)
+tap('Pazar'); time.sleep(1); tap('Pazar'); see(r'adet başı',240,'bugunun onerileri'); time.sleep(5); shot('oneriler_ana'); tap('adet başı'); see('Adet başı kâr',20,'ticaret ayrinti'); time.sleep(2); shot('ticaret_ayrinti'); sh('input keyevent 4'); time.sleep(1)
 tap('Altın') ; see('3.750 altın',60,'altin'); shot('altin')
 tap('Ticaret'); see(r'(?i)fırsatlar \(\d',180,'ticaret'); time.sleep(3); shot('ticaret'); sh('input swipe 540 1800 540 500 300'); time.sleep(3); shot('ticaret2')
 sh('input swipe 540 500 540 2100 100'); tap('Karaborsa'); see(r'(?i)karaborsa fırsatları \(\d',60,'karaborsa'); time.sleep(3); sh('input swipe 540 1800 540 600 300'); time.sleep(2); shot('karaborsa')
