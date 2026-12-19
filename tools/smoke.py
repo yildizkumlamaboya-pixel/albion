@@ -69,7 +69,7 @@ for _ in range(30):
 print('TAMAM fiyat alarmi bildirimi' if ok else 'GORUNMEDI fiyat alarmi bildirimi'); fails+= [] if ok else ['fiyat alarmi bildirimi gelmedi']
 sh('cmd statusbar expand-notifications'); time.sleep(2); shot('alarm_bildirim'); sh('cmd statusbar collapse'); time.sleep(1)
 tap('Eşya ara'); edit(0,'genis%skilici'); time.sleep(1); sh('input keyevent 4'); time.sleep(1); tap('Silahlar'); time.sleep(2); shot('kategori'); sh('input swipe 540 1500 540 900 300'); time.sleep(2); tap('Ehil Geniş Kılıcı'); time.sleep(4); tap('Bilgi ve yetenekler'); see('Eşya gücü',15,'bilgi sayfasi'); sh('input swipe 540 1700 540 600 300'); time.sleep(2); tap('Kahraman Darbesi'); see('Hedeflenen düşmana',10,'yetenek aciklamasi'); time.sleep(3); shot('yetenek')
-tap('Kapat'); time.sleep(1); tap('Temizle'); time.sleep(1)
+tap('Pazar'); time.sleep(2); see('Temizle',10,'arama ekrani'); tap('Temizle'); time.sleep(1)
 tap('Üretim'); time.sleep(6)
 for _y in range(8):
     if 'Malzemeleri al' in txt(): break
@@ -93,7 +93,8 @@ if 'PvP şöhreti' in txt():
 tap('Build'); tap('Yeni set'); time.sleep(1); tap('Ana el'); time.sleep(2); shot('silah'); sh('input keyevent 4'); time.sleep(1); shot('build')
 sh('input keyevent 4'); time.sleep(1); tap('Set öner'); shot('oner'); sh('input swipe 540 1800 540 500 300'); time.sleep(1); tap('Set öner',last=True); see(r'(?i)uygun setler \(',120,'set onerisi'); see(r'toplam|bütçeni aşıyor',10,'set fiyati'); time.sleep(3); shot('oneriler')
 tap('rehberi'); see('Setlerime ekle',10,'set ayrinti'); shot('set_detay'); tap('Setlerime ekle'); time.sleep(6); tap('Ana el'); see('Yeteneklerini seç',10,'yetenek secimi'); sh('input swipe 540 1600 540 700 300'); time.sleep(3); shot('yetenek_sec'); tap('Tamam'); shot('set_eklendi')
-sh('input keyevent 4'); time.sleep(1); tap("PvP'de şu an"); see(r'(?i)öldürme incelendi',150,'canli pvp'); time.sleep(12); shot('canli'); tap('Küçük grup'); time.sleep(3); shot('canli_grup'); tap('Kalabalık'); see(r'güç ~',90,'kalabalik liste'); time.sleep(2); tap('güç ~'); see('Setlerime ekle',60,'canli ayrinti'); time.sleep(3); shot('canli_detay'); sh('input keyevent 4'); time.sleep(1)
+sh('input keyevent 4'); time.sleep(1); tap("PvP'de şu an"); see(r'(?i)öldürme incelendi',150,'canli pvp'); time.sleep(12); shot('canli'); tap('Küçük grup'); time.sleep(3); shot('canli_grup'); tap('Kalabalık'); time.sleep(3); tap('Küçük grup'); yumusak(r'güç ~',60,'grup liste')
+if re.search(r'güç ~',txt()): tap('güç ~'); see('Setlerime ekle',60,'canli ayrinti'); time.sleep(3); shot('canli_detay'); sh('input keyevent 4'); time.sleep(1)
 tap('Defter'); tap('Seansı başlat'); time.sleep(2); shot('defter')
 tap('Hedefler'); tap('Yeni hedef'); edit(0,'deneme%shedef'); edit(1,'1m'); sh('input keyevent 111'); time.sleep(1); tap('Kaydet'); see('deneme hedef',10,'hedef'); shot('hedef')
 tap('Ada'); tap('Yeni iş ekle'); tap('Özel'); edit(0,'deneme'); sh('input keyevent 111'); time.sleep(1); edit(4,'1'); shot('ada_yeni'); sh('input keyevent 111'); time.sleep(1); tap('Başlat'); time.sleep(2); shot('ada')
