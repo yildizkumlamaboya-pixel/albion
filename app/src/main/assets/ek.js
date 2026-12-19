@@ -34,11 +34,12 @@ const sayfaBar=(c,p,n)=>n>1?`<div class="sayfa"><button ${A('bsy',{c,v:p-1})} ${
 function bulListe(c){const s=bul(c);if(c==='pazar'&&bosBul(c))return'';
   if(c==='pick'&&bosBul(c)){const fv=PK.opt.slot||PK.opt.craft?[]:[...new Set([...S.fav,...S.rec])].map(u=>IDX.get(u)).filter(i=>i&&pkF(i)).slice(0,6);
     return(fv.length?`<h3>Favori ve son baktıkların</h3>${fv.map(i=>bulSat(c,i)).join('')}`:'')+`<div class="empty"><p>Yukarıdan bir <b>kategori</b> seç ya da eşyanın adını yaz.</p></div>`}
-  const o=bulSonuc(c),r=o.r,n=Math.max(1,Math.ceil(r.length/SAYFA));if(s.s>=n)s.s=n-1;if(s.s<0)s.s=0;
-  const fz=s.k.a||s.t||s.e;let h=`<div class="bsay"><span class="mut">${o.tah?'Tam eşleşme yok, benzer adlar: ':''}<b>${F(r.length)}</b> eşya${o.t&&!s.t?` · T${o.t}`:''}${o.e&&!s.e?` · .${o.e}`:''}</span>${fz||s.q?`<button ${A('bsifir',{c})}>Temizle</button>`:''}</div>`;
+  let o=bulSonuc(c),dis='';if(!o.r.length&&s.k.a&&s.q.trim()){const k=s.k;s.k={a:'',b:'',g:''};const o2=bulSonuc(c);s.k=k;if(o2.r.length){o=o2;dis=`<div class="note">${esc((D.tree.find(x=>x[0]===k.a)||['',''])[1])} içinde yok; bütün kategorilerden sonuçlar.</div>`}}
+  const r=o.r,n=Math.max(1,Math.ceil(r.length/SAYFA));if(s.s>=n)s.s=n-1;if(s.s<0)s.s=0;
+  const fz=s.k.a||s.t||s.e;let h=dis+`<div class="bsay"><span class="mut">${o.tah?'Tam eşleşme yok, benzer adlar: ':''}<b>${F(r.length)}</b> eşya${o.t&&!s.t?` · T${o.t}`:''}${o.e&&!s.e?` · .${o.e}`:''}</span>${fz||s.q?`<button ${A('bsifir',{c})}>Temizle</button>`:''}</div>`;
   if(!r.length)return h+`<div class="empty">Eşleşen eşya yok.${s.k.a&&s.q.trim()?`<button class="b2 mt" style="width:100%" ${A('bhepsi',{c})}>Bütün kategorilerde ara</button>`:s.t||s.e?' Kademe ya da efsun seçimini kaldırmayı dene.':' Başka bir ad dene; Türkçe ya da İngilizce yazabilirsin.'}</div>`;
-  const grup=!s.k.b||s.q.trim();let son='';h+=sayfaBar(c,s.s,n);
-  for(const i of r.slice(s.s*SAYFA,s.s*SAYFA+SAYFA)){if(grup){const g=(s.k.a?'':D.tree[i.c][1]+' › ')+altAd(i);if(g!==son){h+=`<div class="grp">${esc(g)}</div>`;son=g}}h+=bulSat(c,i)}
+  const grup=!s.k.b||s.q.trim()||dis;let son='';h+=sayfaBar(c,s.s,n);
+  for(const i of r.slice(s.s*SAYFA,s.s*SAYFA+SAYFA)){if(grup){const g=(s.k.a&&!dis?'':D.tree[i.c][1]+' › ')+altAd(i);if(g!==son){h+=`<div class="grp">${esc(g)}</div>`;son=g}}h+=bulSat(c,i)}
   return h+sayfaBar(c,s.s,n)}
 function bulHtml(c,ph){const s=bul(c);return`<div class="bul"><div class="ara"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 015.600 11.200l5 5-1.600 1.600-5-5A7 7 0 1110 3zm0 2.200a4.800 4.800 0 100 9.600 4.800 4.800 0 000-9.600z"/></svg><input class="in" id="bq_${c}" data-bul="${c}" type="search" enterkeyhint="search" autocomplete="off" value="${esc(s.q)}" placeholder="${ph||'Ara: kılıç, t6 çanta, 5.1 yay'}">${s.q?`<button class="sil" ${A('bsil',{c})} aria-label="Aramayı sil">×</button>`:''}</div>
   ${c==='pazar'&&bosBul(c)&&S.ara.length?`<div class="kay alt son">${S.ara.map(q=>`<button ${A('bara',{c,v:q})}>${esc(q)}</button>`).join('')}</div>`:''}<div id="bk_${c}">${bulKat(c)}</div><div id="br_${c}">${bulListe(c)}</div></div>`}
