@@ -4,7 +4,7 @@ const HOST={eu:'europe',us:'west',as:'east'},SN={eu:'Avrupa',us:'Amerika',as:'As
 /* ---------- kayit ---------- */
 const DEF={v:2,srv:'',prem:true,cities:CITIES.slice(),fav:[],rec:[],log:[],run:null,builds:[],isl:[],
   craft:{u:'T4_BAG',qty:10,city:'auto',focus:false,daily:0,fee:500,eff:0,ri:0,buy:'auto',buyMode:'now',sell:'auto',sellMode:'order',ov:{}},
-  tic:{k:{a:'',b:'',g:''},t:[4,5,6],e:[0],buy:'now',mode:'order',age:24,min:1000,from:'',to:'',sort:'kar'},ucz:{k:{a:'',b:'',g:''},t:[4,5,6],e:[0],ind:25,city:''},scan:{k:{a:'weapons',b:'',g:''},t:[4,5],e:[0],q:'1',mode:'order',age:24,min:1000},pt:0,best:{k:{a:'',b:'',g:''},t:[4,5],e:[0]},act:'Toplama',bm:true,oto:true,sug:{a:'solo',r:'',res:'ORE',max:5,bud:300000,y:false},liv:'tek',alm:[],ara:[],tas:{kg:1000,bud:1000000,from:'',bm:false},tkp:[],hdf:[],bmf:''};
+  tic:{k:{a:'',b:'',g:''},t:[4,5,6],e:[0],buy:'now',mode:'order',age:24,min:1000,from:'',to:'',sort:'kar'},ucz:{k:{a:'',b:'',g:''},t:[4,5,6],e:[0],ind:25,city:''},scan:{k:{a:'weapons',b:'',g:''},t:[4,5],e:[0],q:'1',mode:'order',age:24,min:1000},pt:0,best:{k:{a:'',b:'',g:''},t:[4,5],e:[0]},act:'Toplama',bm:true,oto:true,sug:{a:'solo',r:'',res:'ORE',max:5,bud:300000,y:false},liv:'tek',alm:[],ara:[],tas:{kg:1000,bud:1000000,from:'',bm:false},tkp:[],hdf:[],bmf:'',ks:[],gl:null};
 let S=load();
 function load(){let s={};try{s=JSON.parse(localStorage.getItem('kervan')||'{}')}catch(e){}const o=merge(s);if((s.v||1)<2){o.best={k:{a:'',b:'',g:''},t:[4,5],e:[0]};o.v=2}return o}
 function merge(s){const o=JSON.parse(JSON.stringify(DEF));for(const k in o)if(s[k]!==undefined)o[k]=(o[k]&&typeof o[k]=='object'&&!Array.isArray(o[k]))?Object.assign(o[k],s[k]):s[k];return o}

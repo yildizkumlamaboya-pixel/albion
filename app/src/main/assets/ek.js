@@ -189,4 +189,3 @@ Object.assign(ACT,{hnew:()=>hForm({id:0,ad:'',p:0,m:0,bas:Date.now()}),hed:d=>{c
   hdel:()=>{const id=HF.id;ask('Hedefi sil','Bu hedef silinecek, defter kayıtların kalır.','Sil',()=>{S.hdf=S.hdf.filter(x=>x.id!==id);save();closeM();draw()})}});
 
 /* ================= BASLAT ================= */
-basla();
