@@ -12,6 +12,7 @@
     </activity>
     <receiver android:name=".Guncelle" android:exported="false"/>
     <receiver android:name=".Alarm" android:exported="false"/>
+    <receiver android:name=".FiyatAlarm" android:exported="false"/>
     <receiver android:name=".Boot" android:exported="true">
       <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>
     </receiver>

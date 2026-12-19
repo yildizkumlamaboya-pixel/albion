@@ -29,10 +29,13 @@ def see(rx,sec=45,what=''):
         if re.search(rx,txt()): print('TAMAM',what or rx); return True
         time.sleep(2)
     fails.append('gorunmedi: '+(what or rx)); print('GORUNMEDI',what or rx); print(txt()[:1500]); shot('hata'); return False
+def yumusak(rx,sec,what):
+    k=len(fails)
+    if not see(rx,sec,what): del fails[k:]; print('UYARI (oyun sunucusu)',what)
 def edit(i,v):
     l=[b for _,b,c in nodes() if c.endswith('EditText')]
     if i>=len(l): fails.append('giris yok'); return
-    b=l[i]; sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(1.5); sh('input keyevent KEYCODE_MOVE_END '+'KEYCODE_DEL '*4); sh(f'input text {v}'); time.sleep(1.5)
+    b=l[i]; sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(1.5); sh('input keyevent KEYCODE_MOVE_END '+'KEYCODE_DEL '*30); sh(f'input text {v}'); time.sleep(1.5)
 surum=lambda: int((re.search(r'versionCode=(\d+)',sh(f'dumpsys package {P}')) or [0,'0'])[1])
 import os
 HEDEF=int(os.environ['GITHUB_RUN_NUMBER'])
@@ -56,9 +59,17 @@ sh(f'pm clear {P}'); time.sleep(2)
 sh(f'pm grant {P} android.permission.POST_NOTIFICATIONS')
 print(sh(f'am start -W -n {P}/.MainActivity')); see('Hangi sunucuda',60,'acilis'); shot('acilis')
 tap('Avrupa'); tap('Başla'); shot('pazar')
-tap('Eşya seç'); edit(0,'uzman%scanta'); shot('arama'); sh('input keyevent 111'); tap('Uzman Çantası'); see(r'\d+ (dk|sa|gün) önce',60,'canli fiyat'); time.sleep(5); shot('fiyat')
+see('Bugünün önerileri|BUGÜNÜN ÖNERİLERİ',30,'pazar ana sayfa'); edit(0,'uzman%scanta'); see('eşya',10,'arama sonucu'); shot('arama'); sh('input keyevent 111'); time.sleep(1); tap('Uzman Çantası'); see(r'\d+ (dk|sa|gün) önce',60,'canli fiyat'); time.sleep(5); shot('fiyat')
 sh('input swipe 540 1700 540 500 400'); time.sleep(3); shot('fiyat2')
-sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); time.sleep(1); tap('Kapat'); tap('Eşya seç'); time.sleep(2); shot('kategori'); edit(0,'genis%skilici'); sh('input keyevent 111'); time.sleep(1); tap('Ehil Geniş Kılıcı') ; time.sleep(4); tap('Bilgi ve yetenekler'); see('Eşya gücü',15,'bilgi sayfasi'); sh('input swipe 540 1700 540 600 300'); time.sleep(2); tap('Kahraman Darbesi'); see('Hedeflenen düşmana',10,'yetenek aciklamasi'); time.sleep(3); shot('yetenek')
+tap('Fiyat alarmı'); see('Ne zaman haber',15,'alarm formu'); edit(0,'2000000000'); sh('input keyevent 111'); time.sleep(1); shot('alarm_form'); tap('Alarmı kur'); see('Fiyat alarmların|FİYAT ALARMLARIN',15,'alarm listesi'); time.sleep(4); shot('alarmlar')
+tap('Fiyatları şimdi kontrol et'); ok=False
+for _ in range(30):
+    if 'Fiyat alarmı' in sh('dumpsys notification --noredact'): ok=True; break
+    time.sleep(3)
+print('TAMAM fiyat alarmi bildirimi' if ok else 'GORUNMEDI fiyat alarmi bildirimi'); fails+= [] if ok else ['fiyat alarmi bildirimi gelmedi']
+sh('cmd statusbar expand-notifications'); time.sleep(2); shot('alarm_bildirim'); sh('cmd statusbar collapse'); time.sleep(1)
+tap('Eşya ara'); edit(0,'genis%skilici'); sh('input keyevent 111'); time.sleep(1); tap('Silahlar'); time.sleep(2); shot('kategori'); tap('Ehil Geniş Kılıcı'); time.sleep(4); tap('Bilgi ve yetenekler'); see('Eşya gücü',15,'bilgi sayfasi'); sh('input swipe 540 1700 540 600 300'); time.sleep(2); tap('Kahraman Darbesi'); see('Hedeflenen düşmana',10,'yetenek aciklamasi'); time.sleep(3); shot('yetenek')
+tap('Kapat'); time.sleep(1); tap('Temizle'); time.sleep(1)
 tap('Üretim'); time.sleep(6)
 for _y in range(8):
     if 'Malzemeleri al' in txt(): break
@@ -69,15 +80,21 @@ time.sleep(1); shot('uretim2')
 sh('input swipe 540 400 540 2100 100'); sh('input swipe 540 400 540 2100 100'); time.sleep(1)
 tap('En kârlılar')
 see(r'(?i)en kârlılar \(\d',240,'karlilar otomatik'); time.sleep(4); sh('input swipe 540 1700 540 700 300'); time.sleep(3); shot('karlilar')
-tap('Pazar'); tap('Fiyat'); see(r'adet başı',240,'bugunun onerileri'); time.sleep(5); shot('oneriler_ana'); tap('adet başı'); see('Adet başı kâr',20,'ticaret ayrinti'); time.sleep(2); shot('ticaret_ayrinti'); sh('input keyevent 4'); time.sleep(1)
-tap('Pazar'); tap('Altın') ; see('3.750 altın',60,'altin'); shot('altin')
-sh('input swipe 540 600 540 1500 200'); tap('Ticaret'); see(r'(?i)fırsatlar \(\d',180,'ticaret'); time.sleep(3); shot('ticaret'); sh('input swipe 540 1800 540 500 300'); time.sleep(3); shot('ticaret2')
+tap('Pazar'); see(r'adet başı',240,'bugunun onerileri'); time.sleep(5); shot('oneriler_ana'); tap('adet başı'); see('Adet başı kâr',20,'ticaret ayrinti'); time.sleep(2); shot('ticaret_ayrinti'); sh('input keyevent 4'); time.sleep(1)
+tap('Altın') ; see('3.750 altın',60,'altin'); shot('altin')
+tap('Ticaret'); see(r'(?i)fırsatlar \(\d',180,'ticaret'); time.sleep(3); shot('ticaret'); sh('input swipe 540 1800 540 500 300'); time.sleep(3); shot('ticaret2')
+sh('input swipe 540 500 540 2100 100'); tap('Karaborsa'); see(r'(?i)karaborsa fırsatları \(\d',60,'karaborsa'); time.sleep(3); sh('input swipe 540 1800 540 600 300'); time.sleep(2); shot('karaborsa')
+sh('input swipe 540 500 540 2100 100'); tap('Taşıma'); see(r'Beklenen kâr|BEKLENEN KÂR|kârlı yük çıkmadı',60,'tasima plani'); time.sleep(3); sh('input swipe 540 1800 540 700 300'); time.sleep(2); shot('tasima')
 sh('input swipe 540 500 540 2100 100'); tap('Ucuz alış'); see(r'(?i)ucuz ilanlar \(\d',180,'ucuz alis'); time.sleep(3); sh('input swipe 540 1800 540 500 300'); time.sleep(3); shot('ucuz')
+tap('Oyuncu'); edit(0,'ali'); sh('input keyevent 111'); time.sleep(1); tap('Ara'); yumusak(r'PvP şöhreti',60,'oyuncu arama'); time.sleep(2); shot('oyuncu_ara')
+if 'PvP şöhreti' in txt():
+    tap('PvP şöhreti'); yumusak('Ölüm şöhreti',60,'oyuncu sayfasi'); time.sleep(6); shot('oyuncu'); sh('input keyevent 4'); time.sleep(1)
 tap('Build'); tap('Yeni set'); time.sleep(1); tap('Ana el'); time.sleep(2); shot('silah'); sh('input keyevent 4'); time.sleep(1); shot('build')
 sh('input keyevent 4'); time.sleep(1); tap('Set öner'); shot('oner'); sh('input swipe 540 1800 540 500 300'); time.sleep(1); tap('Set öner',last=True); see(r'(?i)uygun setler \(',120,'set onerisi'); see(r'toplam|bütçeni aşıyor',10,'set fiyati'); time.sleep(3); shot('oneriler')
 tap('rehberi'); see('Setlerime ekle',10,'set ayrinti'); shot('set_detay'); tap('Setlerime ekle'); time.sleep(6); tap('Ana el'); see('Yeteneklerini seç',10,'yetenek secimi'); sh('input swipe 540 1600 540 700 300'); time.sleep(3); shot('yetenek_sec'); tap('Tamam'); shot('set_eklendi')
 sh('input keyevent 4'); time.sleep(1); tap("PvP'de şu an"); see(r'(?i)öldürme incelendi',150,'canli pvp'); time.sleep(12); shot('canli'); tap('Küçük grup'); time.sleep(3); shot('canli_grup'); tap('Kalabalık'); see(r'güç ~',90,'kalabalik liste'); time.sleep(2); tap('güç ~'); see('Setlerime ekle',60,'canli ayrinti'); time.sleep(3); shot('canli_detay'); sh('input keyevent 4'); time.sleep(1)
 tap('Defter'); tap('Seansı başlat'); time.sleep(2); shot('defter')
+tap('Hedefler'); tap('Yeni hedef'); edit(0,'deneme%shedef'); edit(1,'1m'); sh('input keyevent 111'); time.sleep(1); tap('Kaydet'); see('deneme hedef',10,'hedef'); shot('hedef')
 tap('Ada'); tap('Yeni iş ekle'); tap('Özel'); edit(0,'deneme'); sh('input keyevent 111'); time.sleep(1); edit(4,'1'); shot('ada_yeni'); sh('input keyevent 111'); time.sleep(1); tap('Başlat'); time.sleep(2); shot('ada')
 sh('input keyevent KEYCODE_HOME'); ok=False
 for _ in range(50):
@@ -89,7 +106,7 @@ for k in range(5):
     sh(f'am force-stop {P}'); time.sleep(2); sh(f'am start -W -n {P}/.MainActivity'); t0=time.time(); see('Eşya ara',30,'acilis icerigi'); print('sure',round(time.time()-t0,1))
     l=nodes(); print('acilis',k,[(a,b) for a,b,_ in l if a.startswith('Ada') or a.startswith('T5 Uzman') or a=='Pazar'])
     if any('Hangi sunucuda' in a for a,_,_ in l): fails.append('ayar saklanmadi')
-    shot(f'acilis{k}'); tap('Ada'); see('deneme',15,f'kayit kaldi {k}'); print('sonra',[(a,b) for a,b,_ in nodes() if a.startswith('Ada')])
+    shot(f'acilis{k}'); tap('Defter'); tap('Ada'); see('deneme',15,f'kayit kaldi {k}'); print('sonra',[(a,b) for a,b,_ in nodes() if a.startswith('Ada')])
 tap('Ayarlar'); time.sleep(1); shot('ayarlar')
 # 3) tam otomatik: izin verilmisken eski surumu acinca dokunmadan kurmali
 def bekle(t):

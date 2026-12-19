@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
   static final String HOST = ".albion-online-data.com";
   static final java.util.List<String> OYUN = java.util.Arrays.asList("gameinfo.albiononline.com", "gameinfo-ams.albiononline.com", "gameinfo-sgp.albiononline.com");
   private WebView web;
-  private String pending = "";
+  private String pending = "", git = "";
   private boolean asked;
   private final ExecutorService pool = Executors.newFixedThreadPool(3);
 
@@ -35,6 +35,8 @@ public class MainActivity extends Activity {
     super.onCreate(b);
     Guncelle.act = new java.lang.ref.WeakReference<>(this);
     Guncelle.planla(getApplicationContext());
+    FiyatAlarm.planla(getApplicationContext());
+    if (getIntent() != null && getIntent().getStringExtra("git") != null) git = getIntent().getStringExtra("git");
     getSystemService(android.app.NotificationManager.class).cancel(78);
     FrameLayout root = new FrameLayout(this);
     root.setBackgroundColor(0xff1b110a);
@@ -63,6 +65,9 @@ public class MainActivity extends Activity {
     if (BuildConfig.VERSION_CODE > 0) web.addJavascriptInterface(new Bridge(), "Native");
     web.loadUrl("file:///android_asset/index.html");
   }
+
+  @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i);
+    if (i.getStringExtra("git") != null) js("window.__git&&__git(" + JSONObject.quote(i.getStringExtra("git")) + ")"); }
 
   void js(String c) { runOnUiThread(() -> { if (web != null) web.evaluateJavascript(c, null); }); }
 
@@ -127,6 +132,9 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void installUpdate() { runOnUiThread(() -> Guncelle.kur(MainActivity.this)); }
 
     @JavascriptInterface public void schedule(String json) { Alarm.set(getApplicationContext(), json); }
+    @JavascriptInterface public String takeGo() { String g = git; git = ""; return g; }
+    @JavascriptInterface public void setPriceAlarms(String json) { FiyatAlarm.kaydet(getApplicationContext(), json); }
+    @JavascriptInterface public void checkPriceAlarms() { pool.execute(() -> FiyatAlarm.bak(getApplicationContext())); }
 
     @JavascriptInterface public boolean canNotify() { return getSystemService(NotificationManager.class).areNotificationsEnabled(); }
 
