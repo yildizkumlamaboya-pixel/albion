@@ -138,3 +138,5 @@ details.ek{margin:6px 0 4px;border:1px solid var(--line);border-radius:5px;backg
 .gv .gs{width:44px;height:44px;font:700 22px Govde;color:#9c2415}
 .ks{padding:10px 0;border-bottom:1px solid #b48d5566}.ks .b2{padding:4px 6px}
 .x.zil svg{width:22px;height:22px;fill:currentColor;vertical-align:middle}
+.sayfa{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}.sayfa button{width:52px;height:44px;border:2px solid #7d5228;border-radius:6px;background:#f3e0b8;font:800 26px/1 Govde;color:#5b3517}.sayfa button:disabled{opacity:.35}.sayfa span{font-weight:600}
+.grp{margin:12px 0 2px;padding:3px 8px;background:linear-gradient(90deg,#5a381f,#5a381f00);color:#ffe2a0;font:700 13px Baslik;letter-spacing:.5px;border-radius:3px}

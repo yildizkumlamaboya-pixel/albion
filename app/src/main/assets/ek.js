@@ -4,7 +4,7 @@
 /* ================= ESYA BUL: arama + kategori ================= */
 const ESA={kask:['baslik','migfer','kapusan','kapuson','helmet','hood','cowl'],sapka:['baslik','migfer','kapuson'],ayakkabi:['ayakkabi','bot','carik','shoes','boots','sandals'],bot:['bot','boots'],zirh:['zirh','cubbe','ceket','armor','robe','jacket'],
   canta:['canta','bag'],at:['at ','horse'],oküz:['okuz','ox'],okuz:['okuz','ox'],kilic:['kilic','sword'],yay:['yay ','yayi','bow'],asa:['asa','staff'],kalkan:['kalkan','shield'],iksir:['iksir','potion'],yemek:['corba','salata','turta','omlet','guveç','sandvic','yahni','food']};
-const BUI={};const bul=c=>BUI[c]||(BUI[c]={q:'',k:{a:'',b:'',g:''},t:0,e:0,n:30});
+const BUI={};const bul=c=>BUI[c]||(BUI[c]={q:'',k:{a:'',b:'',g:''},t:0,e:0,s:0});
 const KICO=[];
 function katIkon(n){if(KICO[n]!==undefined)return KICO[n];let b=null;for(const i of IT)if(i.c===n&&!i.e){if(!b||(i.t===4&&b.t!==4))b=i;if(b.t===4)break}return KICO[n]=b}
 function bulFiltre(c){return c==='pick'&&PK?pkF:(i=>i.c>=0)}
@@ -29,29 +29,36 @@ function bulKat(c){const s=bul(c),f=bulFiltre(c),KS_=KS,uy=p=>{const z='bul'+(c=
     if(b>=0){const tur=Ak[2][b][2].map((x,n)=>[x,n]).filter(([x,n])=>uy([a,b,n]));if(tur.length>1)h+=`<div class="kay alt">${[['','Hepsi'],...tur.map(([x])=>[x[0],x[1]])].map(([v,l])=>`<button class="${v===s.k.g?'on':''}" ${A('bg',{c,v})}>${esc(l)}</button>`).join('')}</div>`}}
   h+=`<div class="kay alt kt">${[[0,'Her kademe'],...[1,2,3,4,5,6,7,8].map(t=>[t,'T'+t])].map(([v,l])=>`<button class="${v===s.t?'on':''}" ${A('btk',{c,v})}>${l}</button>`).join('')}<span class="ay"></span>${[0,1,2,3,4].map(v=>`<button class="ef e${v} ${v===s.e?'on':''}" ${A('bef',{c,v})}>.${v}</button>`).join('')}</div>`;
   return h}
-function bulListe(c){const s=bul(c);if(c==='pazar'&&bosBul(c))return'';const o=bulSonuc(c),r=o.r;let h='';
-  if(c==='pick'&&bosBul(c)&&!PK.opt.slot&&!PK.opt.craft){const fv=[...new Set([...S.fav,...S.rec])].map(u=>IDX.get(u)).filter(Boolean).slice(0,6);if(fv.length)h+=`<h3>Favori ve son baktıkların</h3>${fv.map(i=>bulSat(c,i)).join('')}<h3>Bütün eşyalar</h3>`}
-  const fz=s.k.a||s.t||s.e;h+=`<div class="bsay"><span class="mut">${o.tah?'Tam eşleşme yok, benzer adlar: ':''}<b>${F(r.length)}</b> eşya${o.t&&!s.t?` · T${o.t}`:''}${o.e&&!s.e?` · .${o.e}`:''}</span>${fz||s.q?`<button ${A('bsifir',{c})}>Temizle</button>`:''}</div>`;
-  h+=r.slice(0,s.n).map(i=>bulSat(c,i)).join('')||`<div class="empty">Eşleşen eşya yok.${s.t||s.e?' Kademe ya da efsun seçimini kaldırmayı dene.':' Başka bir ad dene; Türkçe ya da İngilizce yazabilirsin.'}</div>`;
-  if(r.length>s.n)h+=`<button class="b2 mt" style="width:100%" ${A('bmore',{c})}>Daha fazla göster (${F(r.length-s.n)})</button>`;return h}
+const SAYFA=10;
+const sayfaBar=(c,p,n)=>n>1?`<div class="sayfa"><button ${A('bsy',{c,v:p-1})} ${p>0?'':'disabled'} aria-label="Önceki sayfa">‹</button><span>Sayfa <b>${p+1}</b> / ${n}</span><button ${A('bsy',{c,v:p+1})} ${p<n-1?'':'disabled'} aria-label="Sonraki sayfa">›</button></div>`:'';
+function bulListe(c){const s=bul(c);if(c==='pazar'&&bosBul(c))return'';
+  if(c==='pick'&&bosBul(c)){const fv=PK.opt.slot||PK.opt.craft?[]:[...new Set([...S.fav,...S.rec])].map(u=>IDX.get(u)).filter(i=>i&&pkF(i)).slice(0,6);
+    return(fv.length?`<h3>Favori ve son baktıkların</h3>${fv.map(i=>bulSat(c,i)).join('')}`:'')+`<div class="empty"><p>Yukarıdan bir <b>kategori</b> seç ya da eşyanın adını yaz.</p></div>`}
+  const o=bulSonuc(c),r=o.r,n=Math.max(1,Math.ceil(r.length/SAYFA));if(s.s>=n)s.s=n-1;if(s.s<0)s.s=0;
+  const fz=s.k.a||s.t||s.e;let h=`<div class="bsay"><span class="mut">${o.tah?'Tam eşleşme yok, benzer adlar: ':''}<b>${F(r.length)}</b> eşya${o.t&&!s.t?` · T${o.t}`:''}${o.e&&!s.e?` · .${o.e}`:''}</span>${fz||s.q?`<button ${A('bsifir',{c})}>Temizle</button>`:''}</div>`;
+  if(!r.length)return h+`<div class="empty">Eşleşen eşya yok.${s.k.a&&s.q.trim()?`<button class="b2 mt" style="width:100%" ${A('bhepsi',{c})}>Bütün kategorilerde ara</button>`:s.t||s.e?' Kademe ya da efsun seçimini kaldırmayı dene.':' Başka bir ad dene; Türkçe ya da İngilizce yazabilirsin.'}</div>`;
+  const grup=!s.k.b||s.q.trim();let son='';h+=sayfaBar(c,s.s,n);
+  for(const i of r.slice(s.s*SAYFA,s.s*SAYFA+SAYFA)){if(grup){const g=(s.k.a?'':D.tree[i.c][1]+' › ')+altAd(i);if(g!==son){h+=`<div class="grp">${esc(g)}</div>`;son=g}}h+=bulSat(c,i)}
+  return h+sayfaBar(c,s.s,n)}
 function bulHtml(c,ph){const s=bul(c);return`<div class="bul"><div class="ara"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 015.600 11.200l5 5-1.600 1.600-5-5A7 7 0 1110 3zm0 2.200a4.800 4.800 0 100 9.600 4.800 4.800 0 000-9.600z"/></svg><input class="in" id="bq_${c}" data-bul="${c}" type="search" enterkeyhint="search" autocomplete="off" value="${esc(s.q)}" placeholder="${ph||'Ara: kılıç, t6 çanta, 5.1 yay'}">${s.q?`<button class="sil" ${A('bsil',{c})} aria-label="Aramayı sil">×</button>`:''}</div>
   ${c==='pazar'&&bosBul(c)&&S.ara.length?`<div class="kay alt son">${S.ara.map(q=>`<button ${A('bara',{c,v:q})}>${esc(q)}</button>`).join('')}</div>`:''}<div id="bk_${c}">${bulKat(c)}</div><div id="br_${c}">${bulListe(c)}</div></div>`}
 function bulYenile(c,tam){const r=$('#br_'+c);if(!r)return;if(tam){const k=$('#bk_'+c);k&&(k.innerHTML=bulKat(c))}r.innerHTML=bulListe(c)}
 /* secim degisince: pazar sayfasi bos/dolu gecis yapiyorsa tum sayfa, degilse sadece liste */
 function bulDegis(c,once){if(c==='pick')bulYenile(c,1);else if(once!==bosBul(c))draw();else bulYenile(c,1)}
-pick=function(title,f,opt){hazir();PK={f,opt:opt||{}};const s=bul('pick');s.q='';s.k={a:'',b:'',g:''};s.n=30;s.e=opt&&opt.e!=null?opt.e:0;s.t=opt&&opt.slot?0:S.pt||0;
+pick=function(title,f,opt){hazir();PK={f,opt:opt||{}};const s=bul('pick');s.q='';s.k={a:'',b:'',g:''};s.s=0;s.e=opt&&opt.e!=null?opt.e:0;s.t=opt&&opt.slot?0:S.pt||0;
   if(opt&&opt.slot){const cs=[...new Set(IT.filter(i=>i.c>=0&&i.slot===opt.slot).map(i=>i.c))];if(cs.length===1)s.k.a=D.tree[cs[0]][0]}
   modal(title,bulHtml('pick','Eşya adı yaz'),true)};
 Object.assign(ACT,{
-  bk:d=>{const s=bul(d.c),o=bosBul(d.c);s.k=s.k.a===d.v?{a:'',b:'',g:''}:{a:d.v,b:'',g:''};s.n=30;bulDegis(d.c,o)},
-  bb:d=>{const s=bul(d.c);s.k={a:s.k.a,b:d.v,g:''};s.n=30;bulDegis(d.c,0)},bg:d=>{const s=bul(d.c);s.k.g=d.v;s.n=30;bulDegis(d.c,0)},
-  btk:d=>{const s=bul(d.c);s.t=+d.v;if(d.c==='pick'){S.pt=s.t;save()}s.n=30;bulYenile(d.c,1)},bef:d=>{const s=bul(d.c);s.e=+d.v;s.n=30;bulYenile(d.c,1)},
-  bsil:d=>{const s=bul(d.c),o=bosBul(d.c);s.q='';s.n=30;bulDegis(d.c,o);const i=$('#bq_'+d.c);i&&i.focus()},
-  bsifir:d=>{const s=bul(d.c),o=bosBul(d.c);s.q='';s.k={a:'',b:'',g:''};s.t=0;s.e=0;s.n=30;bulDegis(d.c,o)},
-  bmore:d=>{bul(d.c).n+=60;bulYenile(d.c)},bara:d=>{const s=bul(d.c);s.q=d.v;s.n=30;draw()},
+  bk:d=>{const s=bul(d.c),o=bosBul(d.c);s.k=s.k.a===d.v?{a:'',b:'',g:''}:{a:d.v,b:'',g:''};s.s=0;bulDegis(d.c,o)},
+  bb:d=>{const s=bul(d.c);s.k={a:s.k.a,b:d.v,g:''};s.s=0;bulDegis(d.c,0)},bg:d=>{const s=bul(d.c);s.k.g=d.v;s.s=0;bulDegis(d.c,0)},
+  btk:d=>{const s=bul(d.c);s.t=+d.v;if(d.c==='pick'){S.pt=s.t;save()}s.s=0;bulYenile(d.c,1)},bef:d=>{const s=bul(d.c);s.e=+d.v;s.s=0;bulYenile(d.c,1)},
+  bsil:d=>{const s=bul(d.c),o=bosBul(d.c);s.q='';s.s=0;bulDegis(d.c,o);const i=$('#bq_'+d.c);i&&i.focus()},
+  bsifir:d=>{const s=bul(d.c),o=bosBul(d.c);s.q='';s.k={a:'',b:'',g:''};s.t=0;s.e=0;s.s=0;bulDegis(d.c,o)},
+  bhepsi:d=>{const s=bul(d.c);s.k={a:'',b:'',g:''};s.s=0;bulDegis(d.c,0)},
+  bsy:d=>{bul(d.c).s=+d.v;bulYenile(d.c);const r=$('#br_'+d.c);r&&r.scrollIntoView({block:'start'})},bara:d=>{const s=bul(d.c);s.q=d.v;s.s=0;draw()},
   bsec:d=>{const s=bul(d.c),q=s.q.trim();if(q&&q.length>1){S.ara=[q,...S.ara.filter(x=>x!==q)].slice(0,6);save()}if(d.c==='pick')PK.f(IDX.get(d.u));else{M.q=1;openItem(d.u)}},
   find:()=>{tab='pazar';sub.pazar='fiyat';M.u=null;draw(1);setTimeout(()=>{const i=$('#bq_pazar');i&&i.focus()},60)}});
-document.addEventListener('input',e=>{const c=e.target.dataset&&e.target.dataset.bul;if(!c)return;const s=bul(c),o=bosBul(c);s.q=e.target.value;s.n=30;clearTimeout(bulYenile.t);
+document.addEventListener('input',e=>{const c=e.target.dataset&&e.target.dataset.bul;if(!c)return;const s=bul(c),o=bosBul(c);s.q=e.target.value;s.s=0;clearTimeout(bulYenile.t);
   bulYenile.t=setTimeout(()=>{if(c==='pazar'&&o!==bosBul(c)){const el=e.target,p=el.selectionStart;draw();const n=$('#bq_pazar');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}}else bulYenile(c)},130)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.bul)e.target.blur()});
 
