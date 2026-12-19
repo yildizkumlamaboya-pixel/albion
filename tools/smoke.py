@@ -59,7 +59,7 @@ sh(f'pm clear {P}'); time.sleep(2)
 sh(f'pm grant {P} android.permission.POST_NOTIFICATIONS')
 print(sh(f'am start -W -n {P}/.MainActivity')); see('Hangi sunucuda',60,'acilis'); shot('acilis')
 tap('Avrupa'); tap('Başla'); shot('pazar')
-see('Bugünün önerileri|BUGÜNÜN ÖNERİLERİ',30,'pazar ana sayfa'); edit(0,'uzman%scanta'); see('eşya',10,'arama sonucu'); shot('arama'); sh('input keyevent 111'); time.sleep(1); tap('Uzman Çantası'); see(r'\d+ (dk|sa|gün) önce',60,'canli fiyat'); time.sleep(5); shot('fiyat')
+see('Bugünün önerileri|BUGÜNÜN ÖNERİLERİ',30,'pazar ana sayfa'); edit(0,'uzman%scanta'); see('eşya',10,'arama sonucu'); shot('arama'); sh('input keyevent 4'); time.sleep(1); time.sleep(1); tap('Uzman Çantası'); see(r'\d+ (dk|sa|gün) önce',60,'canli fiyat'); time.sleep(5); shot('fiyat')
 sh('input swipe 540 1700 540 500 400'); time.sleep(3); shot('fiyat2')
 sh('input swipe 540 600 540 2100 150'); sh('input swipe 540 600 540 2100 150'); time.sleep(1); tap('Fiyat alarmı'); see('Ne zaman haber',15,'alarm formu'); edit(0,'2000000000'); sh('input keyevent 111'); time.sleep(1); shot('alarm_form'); tap('Alarmı kur'); see('Fiyat alarmların|FİYAT ALARMLARIN',15,'alarm listesi'); time.sleep(4); shot('alarmlar')
 tap('Fiyatları şimdi kontrol et'); ok=False
@@ -68,7 +68,7 @@ for _ in range(30):
     time.sleep(3)
 print('TAMAM fiyat alarmi bildirimi' if ok else 'GORUNMEDI fiyat alarmi bildirimi'); fails+= [] if ok else ['fiyat alarmi bildirimi gelmedi']
 sh('cmd statusbar expand-notifications'); time.sleep(2); shot('alarm_bildirim'); sh('cmd statusbar collapse'); time.sleep(1)
-tap('Eşya ara'); edit(0,'genis%skilici'); sh('input keyevent 111'); time.sleep(1); tap('Silahlar'); time.sleep(2); shot('kategori'); tap('Ehil Geniş Kılıcı'); time.sleep(4); tap('Bilgi ve yetenekler'); see('Eşya gücü',15,'bilgi sayfasi'); sh('input swipe 540 1700 540 600 300'); time.sleep(2); tap('Kahraman Darbesi'); see('Hedeflenen düşmana',10,'yetenek aciklamasi'); time.sleep(3); shot('yetenek')
+tap('Eşya ara'); edit(0,'genis%skilici'); time.sleep(1); sh('input keyevent 4'); time.sleep(1); tap('Silahlar'); time.sleep(2); shot('kategori'); sh('input swipe 540 1500 540 900 300'); time.sleep(2); tap('Ehil Geniş Kılıcı'); time.sleep(4); tap('Bilgi ve yetenekler'); see('Eşya gücü',15,'bilgi sayfasi'); sh('input swipe 540 1700 540 600 300'); time.sleep(2); tap('Kahraman Darbesi'); see('Hedeflenen düşmana',10,'yetenek aciklamasi'); time.sleep(3); shot('yetenek')
 tap('Kapat'); time.sleep(1); tap('Temizle'); time.sleep(1)
 tap('Üretim'); time.sleep(6)
 for _y in range(8):
