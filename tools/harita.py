@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""Albion dunya haritasini oyun verisinden uretir: app/src/main/assets/harita.js
+Kullanim: python3 tools/harita.py world_europe.xml world_europe_patch.xml resourcedistpresets.json
+Kaynak: ao-data/ao-bin-dumps (cluster/world_europe.xml, resourcedistpresets.json)"""
+import sys, json, re
+import xml.etree.ElementTree as ET
+
+dunya, yama, preset_yol = sys.argv[1], sys.argv[2], sys.argv[3]
+cl = ET.parse(dunya).getroot().find('clusters').findall('cluster')
+kapali = set(re.findall(r"cluster\[@id='([^']*)'\]\">\s*<attribute name=\"enabled\" newvalue=\"false\"", open(yama).read()))
+pre = {p['@name']: p for p in json.load(open(preset_yol))['presets']['preset']}
+
+def acik(t):
+    return t and (t in ('SAFEAREA', 'STARTAREA', 'STARTINGCITY') or t.startswith('OPENPVP') or t.startswith('PLAYERCITY'))
+
+def renk(t):
+    if t.startswith('OPENPVP_YELLOW'): return 's'
+    if t.startswith('OPENPVP_RED') or t == 'PLAYERCITY_BLACK_ROYAL': return 'k'
+    if t.startswith('OPENPVP_BLACK') or t.startswith('PLAYERCITY_BLACK'): return 'y'
+    return 'm'
+
+BIO = {'FR': 'FR', 'SW': 'SW', 'HL': 'HL', 'MN': 'MT', 'ST': 'ST'}
+KAY = {'wood': 'o', 'rock': 't', 'ore': 'c', 'hide': 'd', 'fiber': 'l'}
+
+def kaynaklar(p):
+    """preset -> {tur: {kademe: miktar}}"""
+    o = {}
+    for seviye in ('high', 'medium', 'low'):
+        b = p.get(seviye)
+        if not isinstance(b, dict): continue
+        for tur, v in b.items():
+            if tur not in KAY: continue
+            for x in (v if isinstance(v, list) else [v]):
+                t, a = int(x['@tier']), int(x['@amount'])
+                o.setdefault(KAY[tur], {})
+                o[KAY[tur]][t] = o[KAY[tur]].get(t, 0) + a
+    return {k: sorted([[t, a] for t, a in v.items()], key=lambda z: -z[0]) for k, v in o.items()}
+
+secili = [c for c in cl if c.get('worldmapposition') and acik(c.get('type')) and c.get('enabled') == 'true' and c.get('id') not in kapali and '_TUT_' not in c.get('file')]
+idx = {c.get('id'): n for n, c in enumerate(secili)}
+Z, L = [], set()
+for n, c in enumerate(secili):
+    f = c.get('file').split('.')[0].split('_')
+    # 1209_WRL_FR_AUTO_T6_MOR_ROY  /  2347_WRL_ST_AUTO_T7_UND_OUT_Q4
+    bio = BIO.get(f[2], '')
+    tier = int(f[4][1:]) if re.fullmatch(r'T\d', f[4]) else 0
+    mob = f[5] if len(f) > 5 and f[5] in ('KPR', 'UND', 'HER', 'MOR') else ''
+    q = int(f[7][1:]) if len(f) > 7 and re.fullmatch(r'Q\d', f[7]) else 0
+    kita = 'OUT' if 'OUT' in f else 'ROY'
+    ad = f'T{tier}_{bio}_{kita}_WLD' + (f'_Q{q}' if kita == 'OUT' else '')
+    res = kaynaklar(pre[ad]) if ad in pre and tier >= 2 else {}
+    x, y = map(float, c.get('worldmapposition').split())
+    t = c.get('type')
+    sehir = 1 if t.startswith('PLAYERCITY') or t == 'STARTINGCITY' else 0
+    solo = [[e.get('targetid').split('-MAIN-')[-1], 1 if e.get('staticdungeonentrance') == 'Main' else 0] for e in c.iter('exit') if e.get('targettype') == 'DungeonSolo' and e.get('staticdungeonfaction')]
+    grup = sum(1 for e in c.iter('exit') if e.get('targettype') == 'DungeonGroup')
+    Z.append([c.get('displayname'), round(x, 1), round(-y, 1), renk(t), tier, f[2], mob, q, solo, sehir, res, grup])
+    for e in c.iter('exit'):
+        if e.get('targettype') == 'Cluster' and '@' in e.get('targetid', ''):
+            h = e.get('targetid').split('@')[1]
+            if h in idx and idx[h] != n: L.add(tuple(sorted((n, idx[h]))))
+
+js = 'window.HR=' + json.dumps({'z': Z, 'l': sorted(L)}, ensure_ascii=False, separators=(',', ':')) + ';\n'
+open('app/src/main/assets/harita.js', 'w').write('/* oyun verisinden uretildi: tools/harita.py */\n' + js)
+print(len(Z), 'bolge', len(L), 'yol', sum(1 for z in Z if z[8]), 'solo zindanli bolge', len(js), 'bayt')
