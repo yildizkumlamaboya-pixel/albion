@@ -156,17 +156,20 @@ details.ek{margin:6px 0 4px;border:1px solid var(--line);border-radius:5px;backg
 .ayi{padding:4px 12px 12px}.ayi h3:first-child{margin-top:6px}
 .yl{margin:2px 0;font-size:15px}
 /* harita */
-.hcer{position:relative;margin-top:8px}.hkut{border:3px solid #5a381f;border-radius:6px;background:radial-gradient(#4f7f95,#264a5c);box-shadow:inset 0 0 30px #0008;overflow:hidden;touch-action:none}
+.hcer{position:relative;margin-top:8px}.hkut{border:3px solid #5a381f;border-radius:6px;background:#1c3a4c;box-shadow:inset 0 0 30px #0008;overflow:hidden;touch-action:none}
 #hsvg{display:block;width:100%;height:62vh;min-height:360px;touch-action:none;user-select:none;-webkit-user-select:none}
-#hsvg .yollar line{stroke:#f3e0b8;stroke-width:.7;opacity:.45}
-#hsvg .hz .ar{stroke:#1d150c;stroke-width:.5}#hsvg .hz .kn{fill-opacity:.32;stroke-width:1.300;stroke-opacity:.95;stroke-linejoin:round;transform-box:fill-box;transform-origin:center;transform:scale(.9)}#hsvg .hz.sol{opacity:.22}#hsvg .hz.sec .kn{stroke:#ffe27a;stroke-width:2.200;fill-opacity:.15}
-#hsvg .hz.sh .ar{stroke:#e6b864;stroke-width:1.200}#hsvg .kale{fill:#ffe2a0;stroke:#3a220f;stroke-width:.6}
-#hsvg .tk{font:700 6.500px Govde;fill:#fff;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#0008;stroke-width:1}
-#hsvg .zin{fill:#f6e7c6;stroke:#5a1a10;stroke-width:.6}#hsvg .zt{font:900 3.600px Govde;fill:#7a1d12;text-anchor:middle;pointer-events:none}
+#hsvg .kiyi polygon{fill:#c9b98a;stroke:#8fc3c6;stroke-width:5;stroke-opacity:.45;stroke-linejoin:round}
+#hsvg .hz polygon{stroke-linejoin:round}#hsvg .hz polygon:first-child{stroke:#3a2e1c;stroke-width:.35}#hsvg .hz .ds{opacity:.85;pointer-events:none}
+#hsvg .hz .kn{fill-opacity:.2;stroke-width:.9;stroke-opacity:.95}#hsvg .hz.sol{opacity:.25}#hsvg .hz.sec .kn{stroke:#ffe27a;stroke-width:2.200;fill-opacity:.1}
+#hsvg .yollar line{stroke:#f2e2b6;stroke-width:.55;stroke-dasharray:1.600 1.200;opacity:.55;pointer-events:none}
+#hsvg .sh path{fill:#ffe2a0;stroke:#3a220f;stroke-width:.5}#hsvg .sh{pointer-events:none}
+#hsvg .sad{font:700 4.600px Baslik,serif;fill:#fff3cf;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#2a1708;stroke-width:1.100}
+#hsvg .tk{font:700 5px Govde;fill:#fff;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#000b;stroke-width:1.100;opacity:.9}
+#hsvg .zin{fill:#f6e7c6;stroke:#5a1a10;stroke-width:.6;pointer-events:none}#hsvg .zt{font:900 3.800px Govde;fill:#7a1d12;text-anchor:middle;pointer-events:none}
 #hsvg .yld{font:700 7px Govde;fill:#ffd54a;stroke:#3a220f;stroke-width:.4;text-anchor:middle;pointer-events:none}
-#hsvg .ad{display:none;font:600 3.800px Govde;fill:#fff;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#000a;stroke-width:.9}#hsvg.yakin .ad{display:block}
+#hsvg .ad{display:none;font:600 3.400px Govde;fill:#fff;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#000b;stroke-width:.9}#hsvg.yakin .ad{display:block}
 .hbtn{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}.hbtn button{width:44px;height:44px;border-radius:6px;background:#2e1b10e6;color:#ffe2a0;border:2px solid #8a6a3a;font:800 24px/1 Govde}
 .hlej{display:flex;flex-wrap:wrap;gap:6px 12px;margin:8px 0 2px;font-weight:600;font-size:14px}.hlej span{display:flex;align-items:center;gap:5px}.hlej i{width:16px;height:16px;border-radius:3px;border:1px solid #140c07;display:inline-block}
 .hlej i.z{border-radius:50%;background:#f6e7c6;border-color:#5a1a10;font:900 10px/14px Govde;color:#7a1d12;text-align:center;font-style:normal}.yldz{color:#c99a12}
-.hetk{padding:3px 10px;border-radius:4px;color:#fff;font-weight:800;font-size:14px;text-shadow:0 1px 1px #000}
+.hetk{padding:2px 8px;border-radius:4px;color:#fff;font-weight:800;font-size:13px;text-shadow:0 1px 1px #000}
 .hk{display:grid;grid-template-columns:70px 1fr 64px;grid-template-rows:auto 8px;align-items:center;column-gap:8px;margin:6px 0}.hk span:first-child{font-weight:700}.hk .mut{font-size:13px}.hk i{grid-column:1/3;height:7px;border-radius:4px;background:linear-gradient(90deg,#7d5228,#c99a12);display:block}.hk b{grid-row:1/3;grid-column:3;text-align:right}

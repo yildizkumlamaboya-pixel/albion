@@ -1,1 +1,1 @@
-Yeni: Harita. Bölgeler arazisine göre boyalı, kenarları oyundaki gibi mavi, sarı, kırmızı ve siyah; her bölgenin kademesi, düşman türü ve kaynakları. Ne toplasam kazanırım listesi ve sabit solo zindanlar.
+Harita daha gerçekçi: deniz, kıyılar, arazi dokuları, şehir simgeleri. Her bölgede hangi solo içeriğin çıkabileceği (T5 dahil rastgele solo zindanlar) ve yeni filtre: rastgele solo zindan çıkan bölgeler.

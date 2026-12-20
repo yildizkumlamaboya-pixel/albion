@@ -13,26 +13,41 @@ const hzKay=(z,k,t)=>{const l=z[10][k];if(!l)return 0;return t?l.filter(x=>x[0]=
 const kFiy=(k,t)=>{const b=S.cities.map(c=>pr(`T${t}_${KYN[k][1]}`,c,1).s).filter(Boolean);return b.length?b.reduce((a,x)=>a+x,0)/b.length:0};
 /* bolgedeki kaynagin tahmini degeri: kaynak noktasi sayisi x ortalama fiyat */
 const hzDeger=(z,k)=>(z[10][k]||[]).reduce((a,[t,n])=>a+n*kFiy(k,t),0);
-function hzUy(z){const f=HM.f;if(f.z==='solo'&&!z[8].length)return false;if(f.d&&z[6]!==f.d)return false;
+function hzUy(z){const f=HM.f;if(f.z==='solo'&&!z[8].length)return false;if(f.z==='rast'&&!soloIcerik(z).some(x=>x[2]))return false;if(f.d&&z[6]!==f.d)return false;
   if(f.k&&!hzKay(z,f.k,f.t))return false;if(!f.k&&f.t&&z[4]!==f.t)return false;return true}
 const altiGen=(x,y,r)=>[0,1,2,3,4,5].map(k=>{const a=Math.PI/180*(60*k+30);return(x+r*Math.cos(a)).toFixed(1)+','+(y+r*Math.sin(a)).toFixed(1)}).join(' ');
-function hSvg(){const Z=HZ(),f=HM.f,filt=f.k||f.t||f.d||f.z;if(!HM.vb)HM.vb=[-240,-360,440,780];
-  let h=`<svg id="hsvg" viewBox="${HM.vb.join(' ')}" class="${HM.vb[2]<170?'yakin':''}" preserveAspectRatio="xMidYMid meet"><g class="yollar">`;
-  for(const[a,b]of HL_()){const p=Z[a],q=Z[b];h+=`<line x1="${p[1]}" y1="${p[2]}" x2="${q[1]}" y2="${q[2]}"/>`}
-  h+='</g>';
+const DESEN=`<defs>
+<radialGradient id="hdz" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#3f7690"/><stop offset="1" stop-color="#1c3a4c"/></radialGradient>
+<pattern id="hdal" width="26" height="14" patternUnits="userSpaceOnUse"><path d="M0 7q6.500-3 13 0t13 0" fill="none" stroke="#9fd0e0" stroke-width=".35" opacity=".35"/></pattern>
+<pattern id="pFR" width="9" height="8" patternUnits="userSpaceOnUse"><circle cx="2.200" cy="2.400" r="1.600" fill="#2d4a22"/><circle cx="6.800" cy="6" r="1.500" fill="#33522a"/><circle cx="2.600" cy="2" r=".7" fill="#5f8a42"/><circle cx="7.100" cy="5.600" r=".6" fill="#6a9449"/></pattern>
+<pattern id="pSW" width="10" height="8" patternUnits="userSpaceOnUse"><ellipse cx="3" cy="5.500" rx="2.200" ry=".9" fill="#2c4d48"/><path d="M7 6v-3.500M8 6v-2.600M6 6v-2" stroke="#6c8a54" stroke-width=".4"/></pattern>
+<pattern id="pHL" width="8" height="7" patternUnits="userSpaceOnUse"><path d="M1 5l1-2 1 2M5 2.500l.8-1.600.8 1.600" fill="none" stroke="#a9b36c" stroke-width=".45"/><circle cx="6" cy="5.500" r=".8" fill="#6c7a3e"/></pattern>
+<pattern id="pMN" width="11" height="9" patternUnits="userSpaceOnUse"><path d="M1 7.500l3-5 3 5z" fill="#6f6a62"/><path d="M3.200 3.900l.8-1.400.8 1.400z" fill="#e8e4dc"/><path d="M6 8.500l2.200-3.600 2.200 3.600z" fill="#7a756c"/></pattern>
+<pattern id="pST" width="9" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".55" fill="#8a7444"/><circle cx="6.500" cy="4.500" r=".5" fill="#8a7444"/><path d="M3 6q1.500-1 3 0" fill="none" stroke="#d6c08a" stroke-width=".4"/></pattern></defs>`;
+const hPts=z=>{const p=[];for(let k=0;k<z[12].length;k+=2)p.push(z[12][k]+','+z[12][k+1]);return p.join(' ')};
+function soloIcerik(z){const l=window.HR.s[z[13]+z[4]];if(!l||z[9])return[];const v=l[l.length>1&&(z[3]==='k'||z[3]==='y')?1:0],top=v.reduce((a,x)=>a+x[1],0);
+  const ad=n=>/PORTAL.*SOLO/.test(n)?`T${z[4]} solo zindan`:n==='MISTS_SOLO_YELLOW'?'Solo Sis (güvenli)':n==='MISTS_SOLO_BLACK'?'Solo Sis (tam kayıp)':n==='MISTS_DUO_BLACK'?'İkili Sis':n==='CORRUPTED_SOLO_NONLETHAL'?'Bozulmuş zindan (eşya düşmez)':n==='CORRUPTED_SOLO_LETHAL'?'Bozulmuş zindan (tam kayıp)':n;
+  return v.map(([n,w])=>[ad(n),Math.round(w/top*100),/PORTAL.*SOLO/.test(n)])}
+function hSvg(){const Z=HZ(),f=HM.f;if(!HM.vb)HM.vb=[-240,-360,440,780];
+  let h=`<svg id="hsvg" viewBox="${HM.vb.join(' ')}" class="${HM.vb[2]<170?'yakin':''}" preserveAspectRatio="xMidYMid meet">${DESEN}<rect x="-700" y="-900" width="1400" height="1800" fill="url(#hdz)"/><rect x="-700" y="-900" width="1400" height="1800" fill="url(#hdal)"/>`;
+  h+=`<g class="kiyi">${Z.map(z=>`<polygon points="${hPts(z)}"/>`).join('')}</g>`;
   let ust=[];if(f.k){ust=Z.map((z,n)=>[n,hzUy(z)?(f.t?hzKay(z,f.k,f.t)*kFiy(f.k,f.t):hzDeger(z,f.k)):0]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0])}
-  Z.forEach((z,n)=>{const uy=hzUy(z),r=z[9]?10:9.4;const pts=[];for(let k=0;k<z[12].length;k+=2)pts.push(z[12][k]+','+z[12][k+1]);h+=`<g class="hz ${uy?'':'sol'} ${n===HM.sec?'sec':''} ${z[9]?'sh':''}" data-z="${n}"><polygon class="ar" points="${pts.join(' ')}" fill="${ARZ[z[5]]||'#7a7a5a'}"/><polygon class="kn" points="${pts.join(' ')}" stroke="${RK[z[3]][2]}" fill="${RK[z[3]][2]}"/>`
-    +(z[9]?`<rect x="${z[1]-2.500}" y="${z[2]-2.500}" width="5" height="5" class="kale"/>`:`<text class="tk" x="${z[1]}" y="${z[2]+1.800}">${z[4]?z[4]:''}</text>`)
-    +(z[8].length?`<circle cx="${z[1]+4.500}" cy="${z[2]-4.500}" r="2.600" class="zin"/><text class="zt" x="${z[1]+4.500}" y="${z[2]-3.500}">Z</text>`:'')
-    +(ust.includes(n)?`<text class="yld" x="${z[1]-4.800}" y="${z[2]-3.200}">★</text>`:'')
-    +`<text class="ad" x="${z[1]}" y="${z[2]+13.500}">${esc(z[0])}</text></g>`});
-  return h+'</svg>'}
+  let ust2='';
+  Z.forEach((z,n)=>{const uy=hzUy(z),p=hPts(z);h+=`<g class="hz ${uy?'':'sol'} ${n===HM.sec?'sec':''}" data-z="${n}"><polygon points="${p}" fill="${ARZ[z[5]]||'#7a7a5a'}"/><polygon points="${p}" fill="url(#p${z[5]==='MN'?'MN':z[5]})" class="ds"/><polygon class="kn" points="${p}" fill="${RK[z[3]][2]}" stroke="${RK[z[3]][2]}"/></g>`;
+    if(!uy)return;
+    ust2+=(z[9]?`<g class="sh" transform="translate(${z[1]} ${z[2]})"><path d="M-4 3v-4.500l1.300-1v-1.500h1.200v1h1v-1.500h1v1.500h1v-1h1.200v1.500l1.300 1V3z"/></g><text class="sad" x="${z[1]}" y="${z[2]+9}">${esc(z[0].replace(' Portal',''))}</text>`:`<text class="tk" x="${z[1]}" y="${z[2]+2}">${z[4]?z[4]:''}</text>`)
+    +(z[8].length?`<circle cx="${z[1]+5}" cy="${z[2]-5}" r="2.800" class="zin"/><text class="zt" x="${z[1]+5}" y="${z[2]-3.900}">Z</text>`:'')
+    +(ust.includes(n)?`<text class="yld" x="${z[1]-5}" y="${z[2]-3}">★</text>`:'')
+    +(z[9]?'':`<text class="ad" x="${z[1]}" y="${z[2]+9.500}">${esc(z[0])}</text>`)});
+  h+=`<g class="yollar">${HL_().map(([a,b])=>`<line x1="${Z[a][1]}" y1="${Z[a][2]}" x2="${Z[b][1]}" y2="${Z[b][2]}"/>`).join('')}</g>`;
+  return h+ust2+'</svg>'}
 function hBilgi(){const z=HZ()[HM.sec];if(!z)return'<p class="mut c">Bilgi için haritada bir bölgeye dokun.</p>';const r=RK[z[3]];
   const kl=Object.keys(KYN).filter(k=>z[10][k]);
   return`<div class="row"><b class="nm big">${esc(z[0])}</b><span class="hetk" style="background:${r[2]}">${r[0]}</span></div><p class="mut">${r[1]}.</p>
   <div class="stat mt"><div>Kademe<b>${z[4]?'T'+z[4]:'–'}</b></div><div>Arazi<b style="font-size:16px">${BIY[z[5]]||'–'}</b></div><div>Düşman<b style="font-size:15px">${z[6]?DUS[z[6]].split(' (')[0]:'Yok'}</b></div></div>
   ${z[9]?'<p class="mt"><b>Şehir.</b> Pazar, banka ve tezgâhlar burada.</p>':''}
   ${z[8].length?`<div class="note mt"><b>Sabit solo zindan:</b> ${z[8].map(([d,m])=>`Sapkın zindanı ${+d} (${m?'ana giriş':'yan giriş'})`).join(', ')}. Yeni başlayanlar için T3 zindan.</div>`:''}
+  ${(()=>{const so=soloIcerik(z);return so.length?`<h3>Burada çıkabilecek solo içerik</h3>${so.map(([a,p,d])=>`<div class="hk"><span style="grid-column:1/3">${d?'<b>'+a+'</b>':a}</span><i style="width:${p}%"></i><b>%${p}</b></div>`).join('')}<p class="ag">Bu bölgede rastgele bir solo giriş çıktığında hangi türden olma ihtimali (oyun dosyasındaki oranlar).</p>`:''})()}
   ${kl.length?`<h3>Toplanabilecek kaynaklar</h3>${kl.map(k=>{const top=hzKay(z,k),en=Math.max(...kl.map(x=>hzKay(z,x)));return`<div class="hk"><span>${KYN[k][0]}</span><span class="mut">${z[10][k].map(x=>'T'+x[0]).join(' ')}</span><i style="width:${top/en*100}%"></i><b>${HM.fiy?K(hzDeger(z,k)):''}</b></div>`}).join('')}<p class="ag">Çubuk: bölgedeki kaynak noktası miktarı. ${HM.fiy?'Sağdaki sayı: kaynak noktaları × ortalama pazar fiyatı (tahmini değer).':''}</p>`:''}
   ${z[6]&&!z[9]?`<p class="ag mt">Bu bölgede ${DUS[z[6]]} kampları bulunur; bölgenin kademesinde rastgele zindanlar çıkabilir.</p>`:''}`}
 function hKazanc(){const l=[];for(const k in KYN)for(const t of[4,5,6,7,8]){const p=kFiy(k,t);if(p)l.push([k,t,p])}l.sort((a,b)=>b[2]-a[2]);
@@ -43,12 +58,12 @@ V.harita=()=>{if(!HM.fiy&&!HM.yuk){HM.yuk=1;prices(Object.keys(KYN).flatMap(k=>[
   const f=HM.f,se=(k,ops,v)=>`<select class="bs${v!==''&&v!==0?' dolu':''}" data-hsel="${k}">${ops.map(([x,l])=>`<option value="${x}" ${String(x)===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
   const n=HZ().filter(hzUy).length;
   return pap('Albion haritası',`<div class="bfilt">${se('k',[['','Bütün kaynaklar'],...Object.entries(KYN).map(([k,v])=>[k,v[0]])],f.k)}${se('t',[[0,'Bütün kademeler'],...[2,3,4,5,6,7,8].map(t=>[t,'Kademe '+t])],f.t)}
-    ${se('d',[['','Bütün düşmanlar'],...Object.entries(DUS)],f.d)}${se('z',[['','Bütün bölgeler'],['solo','Sabit solo zindanlı']],f.z)}</div>
+    ${se('d',[['','Bütün düşmanlar'],...Object.entries(DUS)],f.d)}${se('z',[['','Bütün bölgeler'],['rast','Rastgele solo zindan çıkan'],['solo','Sabit solo zindanlı']],f.z)}</div>
     <div class="hcer"><div class="hkut" id="hkut">${hSvg()}</div><div class="hbtn"><button ${A('hzoom',{v:1})} aria-label="Yakınlaştır">+</button><button ${A('hzoom',{v:-1})} aria-label="Uzaklaştır">−</button><button ${A('hsifir')} aria-label="Haritayı sıfırla">⟲</button></div></div>
     <div class="hlej">${Object.values(RK).map(r=>`<span><i style="background:${r[2]}"></i>${r[0]}</span>`).join('')}<span><i class="z">Z</i>Solo zindan</span>${f.k?'<span><b class="yldz">★</b>En kazançlı 5</span>':''}</div>
     <p class="ag c">${n} bölge${f.k||f.t||f.d||f.z?' seçimine uyuyor':''} · sürükle, iki parmakla yakınlaştır, bölgeye dokun</p>`)
   +pap('Bölge',`<div id="hbil">${hBilgi()}</div>`)+pap('Ne toplasam kazanırım?',hKazanc())
-  +pap('Solo zindanlar hakkında',`<p>Yeri değişmeyen solo zindanlar yalnızca mavi bölgelerde, yeni başlayanlar için 5 Sapkın (Heretic) zindanıdır; haritada <b>Z</b> ile işaretli.</p><p class="mt">Ödülü yüksek solo zindanlar oyunda <b>rastgele</b> çıkar ve bir süre sonra kaybolur; oyunun açık verisinde yerleri yoktur. Bölgenin kademesi ve rengi, orada çıkacak zindanın ödülünü belirler: kırmızı ve siyah, yüksek kademeli bölgelerde daha değerli sandıklar çıkar.</p>`)};
+  +pap('Solo zindanlar hakkında',`<p>Yeri değişmeyen solo zindanlar yalnızca mavi bölgelerde, yeni başlayanlar için 5 Sapkın (Heretic) zindanıdır; haritada <b>Z</b> ile işaretli.</p>${(()=>{const sat=[['R',3,'m'],['R',4,'m'],['R',5,'s'],['R',6,'k'],['R',7,'k'],['O',5,'y'],['O',6,'y'],['O',7,'y'],['O',8,'y']].map(([k,t,r])=>{const z=[0,0,0,0,0,0,0,0,0,0,0,0,[],k];z[4]=t;z[3]=r;const so=soloIcerik(z),d=so.find(x=>x[2]);return d?`<tr><td><span class="hetk" style="background:${RK[r][2]}">${RK[r][0]}</span> T${t}</td><td><b>%${d[1]}</b> T${t} solo zindan</td></tr>`:''}).join('');return`<h3>Rastgele solo zindanlar hangi kademede?</h3><table>${sat}</table><p class="ag">Her kademedeki bölgelerde o kademenin solo zindanı rastgele çıkar. Yüzde: çıkan solo girişlerin ne kadarının zindan olduğu (gerisi Sis ve bozulmuş zindan).</p>`})()}<p class="mt">Ödülü yüksek solo zindanlar oyunda <b>rastgele</b> çıkar ve bir süre sonra kaybolur; oyunun açık verisinde yerleri yoktur. Bölgenin kademesi ve rengi, orada çıkacak zindanın ödülünü belirler: kırmızı ve siyah, yüksek kademeli bölgelerde daha değerli sandıklar çıkar.</p>`)};
 function hGuncelle(){const k=$('#hkut');if(k){k.innerHTML=hSvg()}}
 Object.assign(ACT,{hzoom:d=>{hYak(+d.v>0?.7:1/.7)},hsifir:()=>{HM.vb=null;hGuncelle()},
   hkaz:d=>{HM.f={k:d.k,t:+d.t,d:'',z:''};draw();const k=$('#hkut');k&&k.scrollIntoView({block:'center'})}});

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Albion dunya haritasini oyun verisinden uretir: app/src/main/assets/harita.js
-Kullanim: python3 tools/harita.py world_europe.xml world_europe_patch.xml resourcedistpresets.json
+Kullanim: python3 tools/harita.py world_europe.xml world_europe_patch.xml resourcedistpresets.json randomdungeons.json
 Kaynak: ao-data/ao-bin-dumps (cluster/world_europe.xml, resourcedistpresets.json)"""
 import sys, json, re
 import xml.etree.ElementTree as ET
 
-dunya, yama, preset_yol = sys.argv[1], sys.argv[2], sys.argv[3]
+dunya, yama, preset_yol, rd_yol = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 cl = ET.parse(dunya).getroot().find('clusters').findall('cluster')
 kapali = set(re.findall(r"cluster\[@id='([^']*)'\]\">\s*<attribute name=\"enabled\" newvalue=\"false\"", open(yama).read()))
 pre = {p['@name']: p for p in json.load(open(preset_yol))['presets']['preset']}
@@ -54,7 +54,7 @@ for n, c in enumerate(secili):
     sehir = 1 if t.startswith('PLAYERCITY') or t == 'STARTINGCITY' else 0
     solo = [[e.get('targetid').split('-MAIN-')[-1], 1 if e.get('staticdungeonentrance') == 'Main' else 0] for e in c.iter('exit') if e.get('targettype') == 'DungeonSolo' and e.get('staticdungeonfaction')]
     grup = sum(1 for e in c.iter('exit') if e.get('targettype') == 'DungeonGroup')
-    Z.append([c.get('displayname'), round(x, 1), round(-y, 1), renk(t), tier, f[2], mob, q, solo, sehir, res, grup])
+    Z.append([c.get('displayname'), round(x, 1), round(-y, 1), renk(t), tier, f[2], mob, q, solo, sehir, res, grup, kita[0]])
     for e in c.iter('exit'):
         if e.get('targettype') == 'Cluster' and '@' in e.get('targetid', ''):
             h = e.get('targetid').split('@')[1]
@@ -82,7 +82,18 @@ for z in Z:
         if dx*dx+dy*dy > 4*R*R: continue
         # z'ye w'den yakin noktalar: 2(w-z).p <= |w|^2-|z|^2
         poly = kes(poly, 2*dx, 2*dy, (w[1]**2+w[2]**2)-(x*x+y*y))
-    z.append([round(v, 1) for pt in poly for v in pt])
-js = 'window.HR=' + json.dumps({'z': Z, 'l': sorted(L)}, ensure_ascii=False, separators=(',', ':')) + ';\n'
+    z.insert(12, [round(v, 1) for pt in poly for v in pt])
+# rastgele solo icerik: kita + kademe -> [(ad, agirlik)]
+rd = json.load(open(rd_yol))['randomdungeons']
+LL = lambda x: x if isinstance(x, list) else [x]
+SOLO = {}
+for c in LL(rd['RandomExitDistribution']['Continent']):
+    if c['@name'] not in ('Royal', 'Outlands'): continue
+    for st in LL(c['Subtype']):
+        if st['@name'] != 'SOLO': continue
+        for ct in LL(st['ClusterTier']):
+            ex = [[e['@name'], int(e['@weight'])] for e in LL(ct.get('RandomExit', [])) if int(e['@weight']) > 0]
+            SOLO.setdefault(c['@name'][0] + ct['@tier'], []).append(ex)
+js = 'window.HR=' + json.dumps({'z': Z, 'l': sorted(L), 's': SOLO}, ensure_ascii=False, separators=(',', ':')) + ';\n'
 open('app/src/main/assets/harita.js', 'w').write('/* oyun verisinden uretildi: tools/harita.py */\n' + js)
 print(len(Z), 'bolge', len(L), 'yol', sum(1 for z in Z if z[8]), 'solo zindanli bolge', len(js), 'bayt')
