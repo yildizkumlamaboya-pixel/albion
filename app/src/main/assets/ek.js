@@ -22,27 +22,24 @@ function bulSonuc(c){hazir();const s=bul(c),f=bulFiltre(c),p=bulAyr(s.q),yl=kAl(
 const enUcuz=u=>{const b=CITIES.map(c=>pr(u,c,1).s).filter(Boolean);return b.length?Math.min(...b):0};
 const bulSat=(c,i)=>{const p=enUcuz(i.u);return`<button class="it" ${A('bsec',{c,u:i.u})}>${slot(i)}<div><div class="nm">${esc(i.n)}</div>${tn(i)}<span class="mut">${altAd(i)}</span></div>${p?`<div class="r"><b>${K(p)}</b><div class="ag">en ucuz</div></div>`:''}</button>`};
 const bosBul=c=>{const s=bul(c);return!s.q.trim()&&!s.k.a};
-function bulKat(c){const s=bul(c),f=bulFiltre(c),KS_=KS,uy=p=>{const z='bul'+(c==='pick'&&PK?(PK.opt.slot||'')+(PK.opt.craft?'c':''):'')+p.join();if(!KS_.has(z))KS_.set(z,IT.some(i=>i.c>=0&&kUy(i,p)&&f(i)));return KS_.get(z)};
-  const[a,b]=kAl(s.k),Ak=D.tree[a];
-  let h=`<div class="kay">${D.tree.map((x,n)=>[x,n]).filter(([x,n])=>uy([n,-1,-1])).map(([x,n])=>{const i=katIkon(n);return`<button class="ki ${n===a?'on':''}" ${A('bk',{c,v:x[0]})}>${i?`<img loading="lazy" alt="" src="https://render.albiononline.com/v1/item/${encodeURIComponent(i.u)}.png?size=96" onerror="this.remove()">`:''}<span>${esc(x[1])}</span></button>`}).join('')}</div>`;
-  if(Ak){const alt=Ak[2].map((x,n)=>[x,n]).filter(([x,n])=>uy([a,n,-1]));if(alt.length>1)h+=`<div class="kay alt">${[['','Hepsi'],...alt.map(([x])=>[x[0],x[1]])].map(([v,l])=>`<button class="${v===s.k.b?'on':''}" ${A('bb',{c,v})}>${esc(l)}</button>`).join('')}</div>`;
-    if(b>=0){const tur=Ak[2][b][2].map((x,n)=>[x,n]).filter(([x,n])=>uy([a,b,n]));if(tur.length>1)h+=`<div class="kay alt">${[['','Hepsi'],...tur.map(([x])=>[x[0],x[1]])].map(([v,l])=>`<button class="${v===s.k.g?'on':''}" ${A('bg',{c,v})}>${esc(l)}</button>`).join('')}</div>`}}
-  h+=`<div class="kay alt kt">${[[0,'Her kademe'],...[1,2,3,4,5,6,7,8].map(t=>[t,'T'+t])].map(([v,l])=>`<button class="${v===s.t?'on':''}" ${A('btk',{c,v})}>${l}</button>`).join('')}<span class="ay"></span>${[0,1,2,3,4].map(v=>`<button class="ef e${v} ${v===s.e?'on':''}" ${A('bef',{c,v})}>.${v}</button>`).join('')}</div>`;
-  return h}
+function bulKat(c){const s=bul(c),f=bulFiltre(c),uy=p=>{const z='bul'+(c==='pick'&&PK?(PK.opt.slot||'')+(PK.opt.craft?'c':''):'')+p.join();if(!KS.has(z))KS.set(z,IT.some(i=>i.c>=0&&kUy(i,p)&&f(i)));return KS.get(z)};
+  const[a,b]=kAl(s.k),Ak=D.tree[a],se=(k,ops,v,dis)=>`<select class="bs${v!==''&&v!==0&&v!=null?' dolu':''}" data-bsel="${k}" data-c="${c}" ${dis?'disabled':''}>${ops.map(([x,l])=>`<option value="${esc(String(x))}" ${String(x)===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  const kats=D.tree.map((x,n)=>[x,n]).filter(([x,n])=>uy([n,-1,-1])).map(([x])=>[x[0],x[1]]);
+  const alts=Ak?Ak[2].map((x,n)=>[x,n]).filter(([x,n])=>uy([a,n,-1])).map(([x])=>[x[0],x[1]]):[];
+  const turs=Ak&&b>=0?Ak[2][b][2].map((x,n)=>[x,n]).filter(([x,n])=>uy([a,b,n])).map(([x])=>[x[0],x[1]]):[];
+  return`<div class="bfilt">${se('a',[['','Tüm kategoriler'],...kats],s.k.a)}${se('b',[['',Ak?'Tüm alt kategoriler':'Alt kategori'],...alts],s.k.b,!Ak||alts.length<2)}
+  ${turs.length>1?`<div class="tam">${se('g',[['','Tüm türler'],...turs],s.k.g)}</div>`:''}
+  ${se('t',[[0,'Tüm kademeler'],...[1,2,3,4,5,6,7,8].map(t=>[t,'Kademe '+t+' (T'+t+')'])],s.t)}${se('e',[[0,'Efsunsuz (.0)'],[1,'Efsun 1 (.1)'],[2,'Efsun 2 (.2)'],[3,'Efsun 3 (.3)'],[4,'Efsun 4 (.4)']],s.e)}</div>`}
 const SAYFA=10;
 const sayfaBar=(c,p,n)=>n>1?`<div class="sayfa"><button ${A('bsy',{c,v:p-1})} ${p>0?'':'disabled'} aria-label="Önceki sayfa">‹</button><span>Sayfa <b>${p+1}</b> / ${n}</span><button ${A('bsy',{c,v:p+1})} ${p<n-1?'':'disabled'} aria-label="Sonraki sayfa">›</button></div>`:'';
 function bulListe(c){const s=bul(c);if(c==='pazar'&&bosBul(c))return'';
-  if(c==='pick'&&bosBul(c)){const fv=PK.opt.slot||PK.opt.craft?[]:[...new Set([...S.fav,...S.rec])].map(u=>IDX.get(u)).filter(i=>i&&pkF(i)).slice(0,6);
-    return(fv.length?`<h3>Favori ve son baktıkların</h3>${fv.map(i=>bulSat(c,i)).join('')}`:'')+`<div class="empty"><p>Yukarıdan bir <b>kategori</b> seç ya da eşyanın adını yaz.</p></div>`}
   let o=bulSonuc(c),dis='';if(!o.r.length&&s.k.a&&s.q.trim()){const k=s.k;s.k={a:'',b:'',g:''};const o2=bulSonuc(c);s.k=k;if(o2.r.length){o=o2;dis=`<div class="note">${esc((D.tree.find(x=>x[0]===k.a)||['',''])[1])} içinde yok; bütün kategorilerden sonuçlar.</div>`}}
   const r=o.r,n=Math.max(1,Math.ceil(r.length/SAYFA));if(s.s>=n)s.s=n-1;if(s.s<0)s.s=0;
-  const fz=s.k.a||s.t||s.e;let h=dis+`<div class="bsay"><span class="mut">${o.tah?'Tam eşleşme yok, benzer adlar: ':''}<b>${F(r.length)}</b> eşya${o.t&&!s.t?` · T${o.t}`:''}${o.e&&!s.e?` · .${o.e}`:''}</span>${fz||s.q?`<button ${A('bsifir',{c})}>Temizle</button>`:''}</div>`;
-  if(!r.length)return h+`<div class="empty">Eşleşen eşya yok.${s.k.a&&s.q.trim()?`<button class="b2 mt" style="width:100%" ${A('bhepsi',{c})}>Bütün kategorilerde ara</button>`:s.t||s.e?' Kademe ya da efsun seçimini kaldırmayı dene.':' Başka bir ad dene; Türkçe ya da İngilizce yazabilirsin.'}</div>`;
-  const grup=!s.k.b||s.q.trim()||dis;let son='';h+=sayfaBar(c,s.s,n);
-  for(const i of r.slice(s.s*SAYFA,s.s*SAYFA+SAYFA)){if(grup){const g=(s.k.a&&!dis?'':D.tree[i.c][1]+' › ')+altAd(i);if(g!==son){h+=`<div class="grp">${esc(g)}</div>`;son=g}}h+=bulSat(c,i)}
-  return h+sayfaBar(c,s.s,n)}
+  const fz=s.k.a||s.t||s.e;let h=dis+`<div class="bsay"><span class="mut">${o.tah?'Benzer adlar: ':''}<b>${F(r.length)}</b> eşya</span>${fz||s.q?`<button ${A('bsifir',{c})}>Filtreleri sıfırla</button>`:''}</div>`;
+  if(!r.length)return h+`<div class="empty">Eşleşen eşya yok.${s.k.a&&s.q.trim()?`<button class="b2 mt" style="width:100%" ${A('bhepsi',{c})}>Bütün kategorilerde ara</button>`:s.t||s.e?' Kademe ya da efsun seçimini değiştirmeyi dene.':' Başka bir ad dene; Türkçe ya da İngilizce yazabilirsin.'}</div>`;
+  return h+`<div class="blist">${r.slice(s.s*SAYFA,s.s*SAYFA+SAYFA).map(i=>bulSat(c,i)).join('')}</div>`+sayfaBar(c,s.s,n)}
 function bulHtml(c,ph){const s=bul(c);return`<div class="bul"><div class="ara"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 015.600 11.200l5 5-1.600 1.600-5-5A7 7 0 1110 3zm0 2.200a4.800 4.800 0 100 9.600 4.800 4.800 0 000-9.600z"/></svg><input class="in" id="bq_${c}" data-bul="${c}" type="search" enterkeyhint="search" autocomplete="off" value="${esc(s.q)}" placeholder="${ph||'Ara: kılıç, t6 çanta, 5.1 yay'}">${s.q?`<button class="sil" ${A('bsil',{c})} aria-label="Aramayı sil">×</button>`:''}</div>
-  ${c==='pazar'&&bosBul(c)&&S.ara.length?`<div class="kay alt son">${S.ara.map(q=>`<button ${A('bara',{c,v:q})}>${esc(q)}</button>`).join('')}</div>`:''}<div id="bk_${c}">${bulKat(c)}</div><div id="br_${c}">${bulListe(c)}</div></div>`}
+<div id="bk_${c}">${bulKat(c)}</div><div id="br_${c}">${bulListe(c)}</div></div>`}
 function bulYenile(c,tam){const r=$('#br_'+c);if(!r)return;if(tam){const k=$('#bk_'+c);k&&(k.innerHTML=bulKat(c))}r.innerHTML=bulListe(c)}
 /* secim degisince: pazar sayfasi bos/dolu gecis yapiyorsa tum sayfa, degilse sadece liste */
 function bulDegis(c,once){if(c==='pick')bulYenile(c,1);else if(once!==bosBul(c))draw();else bulYenile(c,1)}
@@ -62,6 +59,8 @@ Object.assign(ACT,{
 document.addEventListener('input',e=>{const c=e.target.dataset&&e.target.dataset.bul;if(!c)return;const s=bul(c),o=bosBul(c);s.q=e.target.value;s.s=0;clearTimeout(bulYenile.t);
   bulYenile.t=setTimeout(()=>{if(c==='pazar'&&o!==bosBul(c)){const el=e.target,p=el.selectionStart;draw();const n=$('#bq_pazar');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(x){}}}else bulYenile(c)},130)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.bul)e.target.blur()});
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.bsel;if(!k)return;const c=e.target.dataset.c,s=bul(c),o=bosBul(c),v=e.target.value;
+  if(k==='a')s.k={a:v,b:'',g:''};else if(k==='b')s.k={a:s.k.a,b:v,g:''};else if(k==='g')s.k.g=v;else if(k==='t'){s.t=+v;if(c==='pick'){S.pt=s.t;save()}}else if(k==='e')s.e=+v;s.s=0;bulDegis(c,o)});
 
 /* ================= PAZAR ================= */
 V.pazar=()=>seg('sub',[['fiyat','Eşya ara'],['alarm','Alarmlar'+(almTut().length?' ('+almTut().length+')':'')],['altin','Altın']],sub.pazar)+(sub.pazar==='alarm'?vAlarm():sub.pazar==='altin'?vAltin():vFiyat());

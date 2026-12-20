@@ -140,3 +140,11 @@ details.ek{margin:6px 0 4px;border:1px solid var(--line);border-radius:5px;backg
 .x.zil svg{width:22px;height:22px;fill:currentColor;vertical-align:middle}
 .sayfa{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}.sayfa button{width:52px;height:44px;border:2px solid #7d5228;border-radius:6px;background:#f3e0b8;font:800 26px/1 Govde;color:#5b3517}.sayfa button:disabled{opacity:.35}.sayfa span{font-weight:600}
 .grp{margin:12px 0 2px;padding:3px 8px;background:linear-gradient(90deg,#5a381f,#5a381f00);color:#ffe2a0;font:700 13px Baslik;letter-spacing:.5px;border-radius:3px}
+/* 2.1: oyundaki pazar gibi acilir filtreler */
+.bfilt{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0 4px}.bfilt .tam{grid-column:1/-1}
+.bs{width:100%;height:46px;appearance:none;-webkit-appearance:none;border:2px solid #8a6a3a;border-radius:5px;padding:0 30px 0 11px;font:700 15px Govde;color:#f6dca0;
+ background:#2e1b10 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23e6b864' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center/12px 8px;
+ box-shadow:inset 0 1px 0 #ffffff14,0 1px 2px #0005;text-overflow:ellipsis;white-space:nowrap}
+.bs.dolu{border-color:var(--gold2);color:#ffe9b5;background-color:#4d301d}.bs:disabled{opacity:.45}.bs option{color:#2b1a0e;background:#f6e7c6}
+.blist{border:2px solid #8a6a3a;border-radius:5px;background:#fbf0d766;padding:0 8px}.blist .it:last-child{border-bottom:0}
+.sayfa{justify-content:center;gap:18px}.sayfa button{background:#2e1b10;color:#f6dca0;border-color:#8a6a3a}

@@ -68,8 +68,8 @@ for _ in range(30):
     time.sleep(3)
 print('TAMAM fiyat alarmi bildirimi' if ok else 'GORUNMEDI fiyat alarmi bildirimi'); fails+= [] if ok else ['fiyat alarmi bildirimi gelmedi']
 sh('cmd statusbar expand-notifications'); time.sleep(2); shot('alarm_bildirim'); sh('cmd statusbar collapse'); time.sleep(1)
-tap('Eşya ara'); edit(0,'genis%skilici'); time.sleep(1); sh('input keyevent 4'); time.sleep(1); tap('Silahlar'); time.sleep(2); shot('kategori'); sh('input swipe 540 1500 540 900 300'); time.sleep(2); tap('Ehil Geniş Kılıcı'); time.sleep(4); tap('Bilgi ve yetenekler'); see('Eşya gücü',15,'bilgi sayfasi'); sh('input swipe 540 1700 540 600 300'); time.sleep(2); tap('Kahraman Darbesi'); see('Hedeflenen düşmana',10,'yetenek aciklamasi'); time.sleep(3); shot('yetenek')
-tap('Pazar'); time.sleep(2); see('Temizle',10,'arama ekrani'); tap('Temizle'); time.sleep(1)
+tap('Eşya ara'); edit(0,'genis%skilici'); time.sleep(1); sh('input keyevent 4'); time.sleep(1); time.sleep(2); shot('kategori'); sh('input swipe 540 1500 540 900 300'); time.sleep(2); tap('Ehil Geniş Kılıcı'); time.sleep(4); tap('Bilgi ve yetenekler'); see('Eşya gücü',15,'bilgi sayfasi'); sh('input swipe 540 1700 540 600 300'); time.sleep(2); tap('Kahraman Darbesi'); see('Hedeflenen düşmana',10,'yetenek aciklamasi'); time.sleep(3); shot('yetenek')
+tap('Pazar'); time.sleep(2); see('Filtreleri sıfırla',10,'arama ekrani'); tap('Filtreleri sıfırla'); time.sleep(1)
 tap('Üretim'); time.sleep(6)
 for _y in range(8):
     if 'Malzemeleri al' in txt(): break

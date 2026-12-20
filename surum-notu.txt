@@ -1,1 +1,1 @@
-Eşya seçimi yenilendi: önce kategori seç, sonuçlar alt kategorilere göre gruplu ve 10 eşyalık sayfalarda.
+Eşya arama oyundaki pazar gibi: arama kutusu, altında kategori, alt kategori, kademe ve efsun seçimleri, sonuçlar 10 eşyalık sayfalarda.
