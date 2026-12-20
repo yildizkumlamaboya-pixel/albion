@@ -148,3 +148,10 @@ details.ek{margin:6px 0 4px;border:1px solid var(--line);border-radius:5px;backg
 .bs.dolu{border-color:var(--gold2);color:#ffe9b5;background-color:#4d301d}.bs:disabled{opacity:.45}.bs option{color:#2b1a0e;background:#f6e7c6}
 .blist{border:2px solid #8a6a3a;border-radius:5px;background:#fbf0d766;padding:0 8px}.blist .it:last-child{border-bottom:0}
 .sayfa{justify-content:center;gap:18px}.sayfa button{background:#2e1b10;color:#f6dca0;border-color:#8a6a3a}
+/* 2.2 sade ekranlar */
+.ayr{margin:10px 0 4px;border:2px solid #8a6a3a;border-radius:6px;background:#f3e0b880}
+.ayr summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 12px;cursor:pointer;color:#5b3517}.ayr summary::-webkit-details-marker{display:none}
+.ayr summary svg{width:20px;height:20px;fill:#7d5228;flex:none}.ayr summary span{flex:1;min-width:0;text-align:right;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ayr summary::after{content:'▾';font-size:15px;color:#7d5228}.ayr[open] summary::after{content:'▴'}.ayr[open] summary{border-bottom:1px solid #b48d5566}
+.ayi{padding:4px 12px 12px}.ayi h3:first-child{margin-top:6px}
+.yl{margin:2px 0;font-size:15px}

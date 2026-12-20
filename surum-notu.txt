@@ -1,1 +1,1 @@
-Eşya arama oyundaki pazar gibi: arama kutusu, altında kategori, alt kategori, kademe ve efsun seçimleri, sonuçlar 10 eşyalık sayfalarda.
+Daha sade: Defter sekmesi kaldırıldı (Ada sayaçları Rehber sekmesinde). Ticaret ve Üretim ekranlarında yalnızca temel seçimler görünür, gerisi Ayarlar bölümünde.

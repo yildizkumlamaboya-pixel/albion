@@ -1,11 +1,11 @@
 'use strict';
 /* ================= REHBER: oyun rehberi, gunluk isler, kasma hedefleri ================= */
-const RT=[['rehber','Rehber'],['gorev','Görevler'],['ara','Oyuncular']];
+const RT=[['rehber','Rehber'],['gorev','Görevler'],['ada','Ada'],['ara','Oyuncular']];
 if(!sub.oyuncu)sub.oyuncu='rehber';
-const TBo=TABS.find(t=>t[0]==='oyuncu');TBo[1]='Rehber';TBo[2]='Rehber, görevler ve oyuncular';
+const TBo=TABS.find(t=>t[0]==='oyuncu');TBo[1]='Rehber';TBo[2]='Rehber, görevler, ada ve oyuncular';
 ICO.oyuncu='M4 3h7q1 0 1 1v16q-1-1-2-1H4zm16 0h-7q-1 0-1 1v16q1-1 2-1h6zM6 6v2h4V6zm0 4v1.500h4V10zm8-4v2h4V6zm0 4v1.500h4V10z';
 const vOyuncuAra=V.oyuncu;
-V.oyuncu=()=>{if(OG||OP)return vOyuncuAra();return seg('sub',RT,sub.oyuncu)+(sub.oyuncu==='gorev'?vGorev():sub.oyuncu==='ara'?vOyuncuAra():vRehber())};
+V.oyuncu=()=>{if(OG||OP)return vOyuncuAra();return seg('sub',RT,sub.oyuncu)+(sub.oyuncu==='gorev'?vGorev():sub.oyuncu==='ada'?vAda():sub.oyuncu==='ara'?vOyuncuAra():vRehber())};
 
 /* sehir bonuslari oyunun kendi verisinden: oyun guncellenince veri de guncellenir */
 const KN={ore:'Cevher → Külçe',fiber:'Lif → Kumaş',wood:'Odun → Kalas',hide:'Deri → İşlenmiş deri',rock:'Taş → Blok',sword:'Kılıç',bow:'Yay',arcanestaff:'Arkana asası',axe:'Balta',quarterstaff:'Sopa',froststaff:'Buz asası',mace:'Gürz',naturestaff:'Doğa asası',firestaff:'Ateş asası',crossbow:'Arbalet',dagger:'Hançer',cursestaff:'Lanetli asa',hammer:'Çekiç',spear:'Mızrak',holystaff:'Kutsal asa',knuckles:'Savaş eldiveni',shapeshifterstaff:'Şekil değiştiren asa',
@@ -18,7 +18,7 @@ const RH=[
   <h3>Bölge renkleri</h3><ul class="ul"><li><b>Mavi:</b> PvP yok. Öğrenmek ve düşük kademe toplamak için güvenli.</li><li><b>Sarı:</b> PvP olabilir ama ölünce eşyan düşmez, sadece yıpranır. T4–T5 kasmak için iyi.</li><li><b>Kırmızı:</b> Tam kayıp PvP. Ölürsen üstündeki her şey düşer. Kaynaklar ve şöhret daha bol.</li><li><b>Siyah (dış bölgeler):</b> Tam kayıp, herkes saldırabilir. En yüksek ödül, en yüksek risk.</li></ul>
   <div class="note">Altın kural: Üstünde kaybetmeyi göze alamayacağın hiçbir şeyle kırmızıya ya da siyaha girme.</div>
   <h3>Premium ne kazandırır?</h3><p>Daha fazla şöhret ve toplama verimi, yarı yarıya pazar vergisi, odak puanı birikmesi ve öğrenme puanı. Ticaret ve üretim yapıyorsan vergi farkı bile çoğu zaman premiumu çıkarır. Kervan'ın kâr hesapları ayarlardaki premium seçimine göre yapılır.</p>
-  <h3>İlk saatler için öneri</h3><ol class="ul"><li>Bir silah seç ve onda kal: şöhret o silahın ağacında birikir.</li><li>Toplayıcılıkta tek bir kaynak seç (örneğin cevher); dağılırsan hiçbirinde ilerleyemezsin.</li><li>Mavi bölgede yalnız zindanlarla T4 ekipmana ulaş, sonra sarıya geç.</li><li>Kazandığın gümüşü deftere yaz; neyin saatte daha çok getirdiğini Defter gösterir.</li></ol>`],
+  <h3>İlk saatler için öneri</h3><ol class="ul"><li>Bir silah seç ve onda kal: şöhret o silahın ağacında birikir.</li><li>Toplayıcılıkta tek bir kaynak seç (örneğin cevher); dağılırsan hiçbirinde ilerleyemezsin.</li><li>Mavi bölgede yalnız zindanlarla T4 ekipmana ulaş, sonra sarıya geç.</li></ol>`],
  ['kader','Kader Tahtası ve şöhret','Uzmanlık nasıl artar, öğrenme puanı',()=>`
   <p>Şöhret, <b>o an giydiğin</b> eşyaların ağacına yazılır. Kasmak istediğin parçayı giy; çantada durması işe yaramaz.</p>
   <ul class="ul"><li><b>Kademe açmak:</b> Bir ağaçta yeterli şöhret toplayınca sıradaki kademeyi (T5, T6…) giyebilirsin.</li><li><b>Uzmanlık (spec):</b> Her silah ve zırh türünün kendi 100 seviyesi vardır. Seviye arttıkça o eşyanın eşya gücü (IP) yükselir. Aynı ailedeki diğer eşyalar da biraz faydalanır.</li><li><b>Öğrenme puanı:</b> Premium ile birikir. Yavaş ilerleyen bir uzmanlığı atlatmak için sakla, dağıtma.</li><li><b>Bilgelik kitapları (Tome of Insight):</b> Kazandığın şöhreti istediğin ağaca aktarmana yarar; pazarda satılır.</li></ul>
@@ -45,7 +45,7 @@ const RH=[
   <ul class="ul"><li><b>Haritaya bak.</b> Kırmızı ve siyahta yakında oyuncu varsa harita gösterir; dar geçitlerde bekleyenlere dikkat.</li><li><b>Bineğinden erken in değil, erken bin.</b> Saldırı başladığında binmek zorlaşır; tehlikeli bölgede binekli dolaş.</li><li><b>Kaçış yeteneğin hazır olsun.</b> Setinde en az bir kaçış ya da hız yeteneği bulunsun; Build sayfasında yetenekleri seçebilirsin.</li><li><b>Görünmezlik ve hız iksirleri</b> gank'ten kurtarır.</li><li><b>Tek başına ağır yük taşıma.</b> Değerli yükü grupla ya da güvenli yoldan taşı.</li><li><b>Kaybetmeyi göze aldığın set:</b> Kırmızıya en pahalı setinle değil, toparlayabileceğin setle gir.</li></ul>${git('build','canli',"Şu an kazanan setler")}`],
  ['ada','Ada ve tarım','Günlük düzenli gelir',()=>`
   <ul class="ul"><li>Ekinler ve şifalı otlar yaklaşık bir günde olgunlaşır; her gün aynı saatte hasat et.</li><li>Ekime odakla su verirsen tohum geri gelme şansı artar.</li><li>Hayvanlar büyüyünce ürün verir; beslemeyi unutma.</li><li>İşçiler dolu günlüklerden gümüş ve kaynak getirir; her gün yeni günlük ver.</li></ul>
-  ${git('defter','ada','Ada sayaçlarını aç')}`]];
+  ${git('oyuncu','ada','Ada sayaçlarını aç')}`]];
 let RA=null;
 function vRehber(){if(RA){const r=RH.find(x=>x[0]===RA);return pap(esc(r[1]),r[3]()+'<p class="mut mt">Oyun güncellemeleriyle ayrıntılar değişebilir.</p>',`<button class="x" ${A('rkap')} aria-label="Kapat">×</button>`)}
   return pap('Oyun rehberi',`<p class="mut">Ne yapacağını, nasıl kasacağını ve nasıl kazanacağını kısaca anlatan konular.</p>${RH.map(r=>`<button class="it" ${A('rac',{v:r[0]})}><span class="slot rk">${r[1][0]}</span><div><div class="nm">${esc(r[1])}</div><div class="mut">${esc(r[2])}</div></div><div class="r">›</div></button>`).join('')}`)}

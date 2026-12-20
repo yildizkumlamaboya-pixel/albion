@@ -99,16 +99,25 @@ Object.assign(ACT,{alarm:()=>{const i=IDX.get(M.u),mn=enUcuz(i.u);almForm({id:0,
 CHM.acity=v=>{AF&&(AF.c=v)};
 window.__git=t=>{if(t==='alarm'){closeM();tab='pazar';sub.pazar='alarm';M.u=null;AL.t=0;draw(1)}};
 
+
+/* ================= SADE EKRAN YARDIMCILARI (2.2) ================= */
+const AYR={};
+const ayar=(id,ozet,h)=>`<details class="ayr" data-ayr="${id}" ${AYR[id]?'open':''}><summary><svg viewBox="0 0 24 24"><path d="M10.300 2h3.400l.5 2.600 1.800.8 2.200-1.500 2.400 2.400-1.500 2.200.8 1.800 2.600.5v3.400l-2.600.5-.8 1.800 1.500 2.200-2.400 2.400-2.200-1.500-1.800.8-.5 2.600h-3.400l-.5-2.600-1.800-.8-2.200 1.500-2.400-2.400 1.500-2.200-.8-1.800L2 13.700v-3.400l2.600-.5.8-1.800-1.500-2.200 2.400-2.400 2.200 1.500 1.800-.8zM12 8.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7z"/></svg><b>Ayarlar</b><span>${esc(ozet)}</span></summary><div class="ayi">${h}</div></details>`;
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.ayr)AYR[d.dataset.ayr]=d.open},true);
+const filtOzet=(k,t,e)=>kAd(k)+', '+t.map(x=>'T'+x).join(' ')+(e.length===1&&e[0]===0?'':', '+e.map(x=>'.'+x).join(' '));
+const filtHtml=(kat,ti,ei,s)=>`<h3>Hangi eşyalar</h3>${kat}<div class="lb">Kademe</div>${chips(ti,[3,4,5,6,7,8].map(t=>[t,'T'+t]),s.t)}<div class="lb">Efsun</div>${chips(ei,[0,1,2,3,4].map(e=>[e,'.'+e]),s.e)}`;
+const cokFazla=n=>n>ENCOK?`<p class="neg">Çok fazla eşya seçili (${F(n)}). Ayarlar'dan kategori ya da kademe daralt.</p>`:!n?'<p class="mut">Bu seçimde eşya yok. Ayarlar\'dan değiştir.</p>':'';
+const sRow=(r,k)=>`<button class="it" ${A('tdet',{v:k})}>${slot(r.i)}<div><div class="nm">${esc(r.i.n)}</div><div class="yl">Al: ${cn(r.a)} <b>${F(r.p1)}</b> → Sat: ${cn(r.b)} <b>${F(r.gr<r.g?r.av:r.p2)}</b></div><div class="ag">${r.vol!=null?`Günde ~${F(r.vol)} satış · `:''}${n1.format(r.i.w)} kg${kirmizi(r.a,r.b)?' · <b class="neg">kırmızı bölge</b>':''}</div></div><div class="r"><div class="pos big">+${K(r.gr)}</div><div class="ag">adet başı</div></div></button>`;
 /* ================= TICARET ================= */
 V.ticaret=()=>seg('sub',[['yol','Şehirler'],['bm','Karaborsa'],['ucuz','Ucuz alış'],['tasi','Taşıma']],sub.ticaret)+(sub.ticaret==='bm'?vKara():sub.ticaret==='ucuz'?vUcuz():sub.ticaret==='tasi'?vTasi():vTicaret());
 const tRow=(r,k,s)=>`<button class="it" ${A('tdet',{v:k})}>${slot(r.i)}<div><div class="nm">${esc(r.i.n)}</div>${tn(r.i)}<div class="yol"><span>Al <b>${cn(r.a)}</b> ${F(r.p1)}</span><span>Sat <b>${cn(r.b)}</b> ${F(r.gr<r.g?r.av:r.p2)}</span></div><div>${age(Math.min(r.d1,r.d2))} <span class="ag">· ${n1.format(r.i.w)} kg</span></div>${yolTag(r)}</div><div class="r"><div class="pos big">+${K(r.gr)}</div>%${F(r.pr)}<div class="ag">adet başı</div>${s==='kg'?`<div class="ag">kg başı ${K(r.gr/(r.i.w||1))}</div>`:''}</div></button>`;
 function vKara(){const s=S.tic,n=pool(s.k,s.t,s.e).length,key=S.srv+JSON.stringify([s.k,s.t,s.e]);if(Z.key!==key&&!Z.busy&&!Z.err&&n&&n<=ENCOK)setTimeout(ticaret);
   const o=Z.res&&Z.key===key?ticGoster('bm'):null;
-  return pap('Karaborsaya sat',`<p class="mut">Kraliyet şehirlerinden ekipman al, Caerleon'daki Karaborsa'nın alım emirlerine hemen sat. Karaborsa yalnızca ekipman alır; Caerleon yolu kırmızı bölgeden geçer.</p>
-  <div class="row"><label class="f">Nereden alacaksın${sel('bfrom',[['','Her şehir'],...S.cities.filter(c=>c!=='Caerleon').map(c=>[c,c])],S.bmf||'')}</label><label class="f">Nasıl alacaksın${sel('tbuy',[['now','Hemen al'],['order','Alım emri ver']],s.buy)}</label></div>
-  <div class="lb">Sırala</div>${chips('tsort',[['kar','Adet başı kâr'],['yuzde','Yüzde'],['kg','Kg başı kâr'],['hacim','Çok satılan']],s.sort)}
-  ${Z.busy?cub(Z.p):`<button class="btn mt" ${A('tara')} ${n&&n<=ENCOK?'':'disabled'}>${Z.res?'Fiyatları yenile':F(n)+' eşyayı tara'}</button>`}<p class="mut c">Eşya filtresi Şehirler sekmesiyle ortaktır.</p>`)+(Z.err?errb(Z.err):'')
-  +(o?pap(`Karaborsa fırsatları (${o.length})`,o.length?`<div class="note">Karaborsa alım emirleri hızlı değişir. Yola çıkmadan oyunda bak.</div>`+o.map((r,k)=>tRow(r,k,s.sort)).join(''):'<div class="empty">Şu an Karaborsa\'ya kârlı satış çıkmadı. Kademe ya da kategoriyi Şehirler sekmesinden değiştirip yeniden tara.</div>'):'')}
+  return pap('Karaborsa',`<p class="mut">Şehirden ekipman al, Caerleon'daki Karaborsa'ya hemen sat. Yol kırmızı bölgeden geçer.</p>
+  <label class="f">Nereden alacaksın${sel('bfrom',[['','Her şehir'],...S.cities.filter(c=>c!=='Caerleon').map(c=>[c,c])],S.bmf||'')}</label>
+  ${ayar('bm',filtOzet(s.k,s.t,s.e),`<label class="f">Nasıl alacaksın${sel('tbuy',[['now','Hemen al'],['order','Alım emri ver']],s.buy)}</label><div class="lb">Sırala</div>${chips('tsort',[['kar','En çok kâr'],['yuzde','Yüzde'],['kg','Kg başı kâr'],['hacim','Çok satılan']],s.sort)}${filtHtml(katSec('tc',s.k),'tt','te',s)}`)}
+  ${cokFazla(n)}${Z.busy?cub(Z.p):''}`,Z.busy?'':`<button ${A('tara')}>Yenile</button>`)+(Z.err?errb(Z.err):'')
+  +(o?pap(`Fırsatlar (${o.length})`,o.length?o.map((r,k)=>sRow(r,k)).join('')+`<p class="mut c mt">Karaborsa fiyatı hızlı değişir; yola çıkmadan oyunda bak.</p>`:'<div class="empty">Şu an Karaborsa\'ya kârlı satış yok. Ayarlar\'dan kademe değiştirebilirsin.</div>'):'')}
 CHG.bfrom=v=>S.bmf=v;
 /* --- tasima plani: bir seferde hangi esyadan kac tane --- */
 let TP={sec:0};
@@ -122,10 +131,10 @@ function vTasi(){const s=S.tic,n=pool(s.k,s.t,s.e).length,key=S.srv+JSON.stringi
   const y=Z.res&&Z.key===key&&!Z.busy?tasiHesap():null,t=S.tas;
   if(y){const eks=[];y.slice(0,3).forEach(p=>p.al.forEach(z=>{if(z.x.vol==null&&!z.x.mq)eks.push(z.x)}));if(eks.length){eks.forEach(x=>x.mq=1);marks(eks,x=>x.i.u,x=>x.b,x=>x.p2,()=>1).then(()=>{if(tab==='ticaret'&&sub.ticaret==='tasi'&&!$('#modal').classList.contains('on'))draw()})}}
   const p=y&&y[Math.min(TP.sec,y.length-1)];
-  return pap('Taşıma planı',`<p class="mut">Taşıyabileceğin ağırlığı ve paranı yaz; tek seferde hangi eşyadan kaç tane alıp nereye götüreceğini hesaplayayım. Her eşyadan en fazla bir günlük satış adedi kadar alınır.</p>
+  return pap('Taşıma planı',`<p class="mut">Ne kadar taşıyabildiğini ve paranı yaz; tek seferde ne alıp nereye götüreceğini söyleyeyim.</p>
   <div class="row"><label class="f">Taşıma kapasiten (kg)${inp('skg',F(t.kg),'1000',1)}</label><label class="f">Bütçen${inp('sbud',F(t.bud),'1m')}</label></div>
-  <div class="row"><label class="f">Nereden yola çıkacaksın${sel('sfrom',[['','Fark etmez'],...S.cities.map(c=>[c,c])],t.from)}</label><label class="f">Karaborsa${sel('sbm',[['1','Dahil'],['0','Dahil değil']],t.bm?'1':'0')}</label></div>
-  <p class="mut">Kapasite, oyunda envanterin altında yazan taşıma sınırındır (binek ve çanta dahil).</p>${Z.busy?cub(Z.p):Z.err?errb(Z.err):!y?spin:''}`)
+  <p class="ag">Kapasite: oyunda envanterin altında yazan taşıma sınırı (binek ve çanta dahil).</p>
+  ${ayar('tasi',(t.from||'Her şehirden')+(t.bm?', Karaborsa dahil':''),`<div class="row"><label class="f">Nereden yola çıkacaksın${sel('sfrom',[['','Fark etmez'],...S.cities.map(c=>[c,c])],t.from)}</label><label class="f">Karaborsa${sel('sbm',[['1','Dahil'],['0','Dahil değil']],t.bm?'1':'0')}</label></div><p class="mut">Her eşyadan en fazla bir günlük satış adedi kadar alınır.</p>`)}${Z.busy?cub(Z.p):Z.err?errb(Z.err):!y?spin:''}`)
   +(y?y.length?pap(`${cn(p.a)} → ${cn(p.b)}`,`${y.length>1?`<div class="kay alt">${y.map((q,k)=>`<button class="${q===p?'on':''}" ${A('tsec',{v:k})}>${cn(q.a)} → ${cn(q.b)} +${K(q.kar)}</button>`).join('')}</div>`:''}
     ${kirmizi(p.a,p.b)?'<div class="note err">Bu yol kırmızı bölgeden geçiyor. Öldürülürsen taşıdığını kaybedersin.</div>':''}
     <ol class="plan"><li><b>${cn(p.a)}'da al</b>${p.al.map(z=>`<div class="tl">${slot(z.x.i,'sm')}<div><b>${z.n} ×</b> ${esc(z.x.i.n)} ${tn(z.x.i)}<div class="ag">${S.tic.buy==='order'?'alım emri':'tanesi'} ${F(z.x.p1)} · ${n1.format(z.x.i.w*z.n)} kg${z.x.vol!=null?` · günde ~${F(z.x.vol)} satılıyor`:''}</div></div><b class="pos">+${K(z.n*z.x.gr)}</b></div>`).join('')}</li>
@@ -180,7 +189,7 @@ ACT.oback=()=>{if(OP&&OP.lonca){OG=OP.lonca;OP=null}else{OP=null;OG=null}draw(1)
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='oq'){e.preventDefault();oAra()}});
 
 /* ================= DEFTER: hedefler ================= */
-V.defter=()=>seg('sub',[['defter','Defter'],['hedef','Hedefler'],['ada','Ada']],sub.defter)+(sub.defter==='hedef'?vHedef():sub.defter==='ada'?vAda():vDefter());
+/* Defter sekmesi kaldırıldı (2.2); kayıtlar silinmedi */
 let HF=null;
 const hNet=h=>(h.m||0)+S.log.filter(x=>x.t>=h.bas).reduce((a,x)=>a+x.inc-x.exp,0);
 function vHedef(){const l=S.hdf;return pap('Birikim hedeflerin',`<p class="mut">Almak istediğin bir set, binek ya da ada için hedef koy. Deftere yazdığın kazançlar hedefe eklenir.</p>${l.length?l.map(h=>{const v=hNet(h),p=Math.max(0,Math.min(1,v/h.p)),gun=Math.max(1,(Date.now()-h.bas)/864e5),hiz=(v-(h.m||0))/gun,kal=h.p-v;

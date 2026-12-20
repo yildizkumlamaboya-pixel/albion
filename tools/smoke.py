@@ -83,9 +83,9 @@ see(r'(?i)en kârlılar \(\d',240,'karlilar otomatik'); time.sleep(4); sh('input
 tap('Pazar'); time.sleep(1); tap('Pazar'); see(r'adet başı',240,'bugunun onerileri'); time.sleep(5); shot('oneriler_ana'); tap('adet başı'); see('Adet başı kâr',20,'ticaret ayrinti'); time.sleep(2); shot('ticaret_ayrinti'); sh('input keyevent 4'); time.sleep(1)
 tap('Altın') ; see('3.750 altın',60,'altin'); shot('altin')
 tap('Ticaret'); see(r'(?i)fırsatlar \(\d',180,'ticaret'); time.sleep(3); shot('ticaret'); sh('input swipe 540 1800 540 500 300'); time.sleep(3); shot('ticaret2')
-sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); time.sleep(1); tap('Karaborsa'); see(r'(?i)karaborsa fırsatları \(\d',60,'karaborsa'); time.sleep(3); sh('input swipe 540 1800 540 600 300'); time.sleep(2); shot('karaborsa')
+sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); time.sleep(1); tap('Karaborsa'); see(r'(?i)fırsatlar \(\d|kârlı satış yok',60,'karaborsa'); time.sleep(3); sh('input swipe 540 1800 540 600 300'); time.sleep(2); shot('karaborsa')
 sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); time.sleep(1); tap('Taşıma'); time.sleep(8); sh('input swipe 540 1800 540 700 300'); time.sleep(2); see(r'(?i)beklenen kâr|kârlı yük çıkmadı',60,'tasima plani'); shot('tasima')
-sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); time.sleep(1); tap('Ucuz alış'); see(r'(?i)ucuz ilanlar \(\d',180,'ucuz alis'); time.sleep(3); sh('input swipe 540 1800 540 500 300'); time.sleep(3); shot('ucuz')
+sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); time.sleep(1); tap('Ucuz alış'); see(r'(?i)bulunanlar \(\d',180,'ucuz alis'); time.sleep(3); sh('input swipe 540 1800 540 500 300'); time.sleep(3); shot('ucuz')
 tap('Rehber'); see('Oyun rehberi|OYUN REHBERİ',15,'rehber'); tap('Üretim ve işleme kasma'); see('Cevher',15,'rehber konusu'); time.sleep(2); shot('rehber'); sh('input keyevent 4'); time.sleep(1); tap('Görevler'); see('Günlük yapılacaklar|GÜNLÜK YAPILACAKLAR',15,'gorevler'); tap('Odak puanını harca'); time.sleep(1); shot('gorevler')
 tap('Oyuncular'); edit(0,'ali'); sh('input keyevent 111'); time.sleep(1); tap('Ara'); yumusak(r'PvP şöhreti',60,'oyuncu arama'); time.sleep(2); shot('oyuncu_ara')
 if 'PvP şöhreti' in txt():
@@ -95,8 +95,7 @@ sh('input keyevent 4'); time.sleep(1); tap('Set öner'); shot('oner'); sh('input
 tap('rehberi'); see('Setlerime ekle',10,'set ayrinti'); shot('set_detay'); tap('Setlerime ekle'); time.sleep(6); tap('Ana el'); see('Yeteneklerini seç',10,'yetenek secimi'); sh('input swipe 540 1600 540 700 300'); time.sleep(3); shot('yetenek_sec'); tap('Tamam'); shot('set_eklendi')
 sh('input keyevent 4'); time.sleep(1); tap("PvP'de şu an"); see(r'(?i)öldürme incelendi',150,'canli pvp'); time.sleep(12); shot('canli'); tap('Küçük grup'); time.sleep(3); shot('canli_grup'); tap('Kalabalık'); time.sleep(3); tap('Küçük grup'); yumusak(r'güç ~',60,'grup liste')
 if re.search(r'güç ~',txt()): tap('güç ~'); see('Setlerime ekle',60,'canli ayrinti'); time.sleep(3); shot('canli_detay'); sh('input keyevent 4'); time.sleep(1)
-tap('Defter'); tap('Seansı başlat'); time.sleep(2); shot('defter')
-tap('Hedefler'); tap('Yeni hedef'); edit(0,'deneme%shedef'); edit(1,'1m'); sh('input keyevent 111'); time.sleep(1); tap('Kaydet'); see('deneme hedef',10,'hedef'); shot('hedef')
+tap('Rehber'); time.sleep(1); tap('Rehber'); time.sleep(1); _d=any(a=='Defter' for a,_b,_c in nodes()); print('GORUNMEDI defter hala var' if _d else 'TAMAM defter yok'); fails+=['defter sekmesi duruyor'] if _d else []
 tap('Ada'); tap('Yeni iş ekle'); tap('Özel'); edit(0,'deneme'); sh('input keyevent 111'); time.sleep(1); edit(4,'1'); shot('ada_yeni'); sh('input keyevent 111'); time.sleep(1); tap('Başlat'); time.sleep(2); shot('ada')
 sh('input keyevent KEYCODE_HOME'); ok=False
 for _ in range(50):
@@ -108,7 +107,7 @@ for k in range(5):
     sh(f'am force-stop {P}'); time.sleep(2); sh(f'am start -W -n {P}/.MainActivity'); t0=time.time(); see('Eşya ara',30,'acilis icerigi'); print('sure',round(time.time()-t0,1))
     l=nodes(); print('acilis',k,[(a,b) for a,b,_ in l if a.startswith('Ada') or a.startswith('T5 Uzman') or a=='Pazar'])
     if any('Hangi sunucuda' in a for a,_,_ in l): fails.append('ayar saklanmadi')
-    shot(f'acilis{k}'); tap('Defter'); tap('Ada'); see('deneme',15,f'kayit kaldi {k}'); print('sonra',[(a,b) for a,b,_ in nodes() if a.startswith('Ada')])
+    shot(f'acilis{k}'); tap('Rehber'); tap('Ada'); see('deneme',15,f'kayit kaldi {k}'); print('sonra',[(a,b) for a,b,_ in nodes() if a.startswith('Ada')])
 tap('Ayarlar'); time.sleep(1); shot('ayarlar')
 # 3) tam otomatik: izin verilmisken eski surumu acinca dokunmadan kurmali
 def bekle(t):
