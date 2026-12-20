@@ -1,1 +1,1 @@
-Yeni: Harita. Bölgeler oyundaki gibi mavi, sarı, kırmızı ve siyah; her bölgenin kademesi, düşman türü ve kaynakları. Ne toplasam kazanırım listesi ve sabit solo zindanlar.
+Yeni: Harita. Bölgeler arazisine göre boyalı, kenarları oyundaki gibi mavi, sarı, kırmızı ve siyah; her bölgenin kademesi, düşman türü ve kaynakları. Ne toplasam kazanırım listesi ve sabit solo zindanlar.

@@ -5,6 +5,7 @@ ICO.harita='M9 3l6 2 6-2v16l-6 2-6-2-6 2V5zm1 2.400v12.800l4 1.300V6.700zm-5 .10
 const HZ=()=>window.HR.z, HL_=()=>window.HR.l;
 const RK={m:['Mavi','PvP yok, güvenli','#3d74b8'],s:['Sarı','PvP var ama ölünce eşyan düşmez','#d9b23c'],k:['Kırmızı','Tam kayıp PvP; ölürsen üstündekiler düşer','#b8392b'],y:['Siyah','Herkes saldırabilir, tam kayıp','#2b2622']};
 const KYN={o:['Odun','WOOD'],t:['Taş','ROCK'],c:['Cevher','ORE'],d:['Deri','HIDE'],l:['Lif','FIBER']};
+const ARZ={FR:'#4d6a35',SW:'#3d5a4c',HL:'#7f8b4c',MN:'#8b857a',ST:'#b59c60'};
 const BIY={FR:'Orman',SW:'Bataklık',HL:'Yayla',MN:'Dağ',ST:'Bozkır'};
 const DUS={KPR:'Bekçiler (Keeper)',UND:'Ölümsüzler (Undead)',HER:'Sapkınlar (Heretic)',MOR:'Morgana'};
 let HM={vb:null,sec:-1,f:{k:'',t:0,d:'',z:''},fiy:0};
@@ -20,7 +21,7 @@ function hSvg(){const Z=HZ(),f=HM.f,filt=f.k||f.t||f.d||f.z;if(!HM.vb)HM.vb=[-24
   for(const[a,b]of HL_()){const p=Z[a],q=Z[b];h+=`<line x1="${p[1]}" y1="${p[2]}" x2="${q[1]}" y2="${q[2]}"/>`}
   h+='</g>';
   let ust=[];if(f.k){ust=Z.map((z,n)=>[n,hzUy(z)?(f.t?hzKay(z,f.k,f.t)*kFiy(f.k,f.t):hzDeger(z,f.k)):0]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0])}
-  Z.forEach((z,n)=>{const uy=hzUy(z),r=z[9]?10:9.4;h+=`<g class="hz ${uy?'':'sol'} ${n===HM.sec?'sec':''} ${z[9]?'sh':''}" data-z="${n}"><polygon points="${altiGen(z[1],z[2],r)}" fill="${RK[z[3]][2]}"/>`
+  Z.forEach((z,n)=>{const uy=hzUy(z),r=z[9]?10:9.4;const pts=[];for(let k=0;k<z[12].length;k+=2)pts.push(z[12][k]+','+z[12][k+1]);h+=`<g class="hz ${uy?'':'sol'} ${n===HM.sec?'sec':''} ${z[9]?'sh':''}" data-z="${n}"><polygon class="ar" points="${pts.join(' ')}" fill="${ARZ[z[5]]||'#7a7a5a'}"/><polygon class="kn" points="${pts.join(' ')}" stroke="${RK[z[3]][2]}" fill="${RK[z[3]][2]}"/>`
     +(z[9]?`<rect x="${z[1]-2.500}" y="${z[2]-2.500}" width="5" height="5" class="kale"/>`:`<text class="tk" x="${z[1]}" y="${z[2]+1.800}">${z[4]?z[4]:''}</text>`)
     +(z[8].length?`<circle cx="${z[1]+4.500}" cy="${z[2]-4.500}" r="2.600" class="zin"/><text class="zt" x="${z[1]+4.500}" y="${z[2]-3.500}">Z</text>`:'')
     +(ust.includes(n)?`<text class="yld" x="${z[1]-4.800}" y="${z[2]-3.200}">★</text>`:'')

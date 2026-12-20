@@ -60,6 +60,29 @@ for n, c in enumerate(secili):
             h = e.get('targetid').split('@')[1]
             if h in idx and idx[h] != n: L.add(tuple(sorted((n, idx[h]))))
 
+# bolge sekilleri: oyundaki gibi bosluksuz parcalar (Voronoi, kenarlarda yuvarlatilmis sinir)
+import math
+def kes(poly, a, b, c):
+    """a*x+b*y<=c yari duzlemiyle kirp"""
+    o = []
+    for i in range(len(poly)):
+        p, q = poly[i], poly[(i + 1) % len(poly)]
+        fp, fq = a*p[0]+b*p[1]-c, a*q[0]+b*q[1]-c
+        if fp <= 0: o.append(p)
+        if fp * fq < 0:
+            t = fp / (fp - fq); o.append((p[0]+t*(q[0]-p[0]), p[1]+t*(q[1]-p[1])))
+    return o
+R = 13.5
+for z in Z:
+    x, y = z[1], z[2]
+    poly = [(x+R*math.cos(math.pi/9*k), y+R*math.sin(math.pi/9*k)) for k in range(18)]
+    for w in Z:
+        if w is z: continue
+        dx, dy = w[1]-x, w[2]-y
+        if dx*dx+dy*dy > 4*R*R: continue
+        # z'ye w'den yakin noktalar: 2(w-z).p <= |w|^2-|z|^2
+        poly = kes(poly, 2*dx, 2*dy, (w[1]**2+w[2]**2)-(x*x+y*y))
+    z.append([round(v, 1) for pt in poly for v in pt])
 js = 'window.HR=' + json.dumps({'z': Z, 'l': sorted(L)}, ensure_ascii=False, separators=(',', ':')) + ';\n'
 open('app/src/main/assets/harita.js', 'w').write('/* oyun verisinden uretildi: tools/harita.py */\n' + js)
 print(len(Z), 'bolge', len(L), 'yol', sum(1 for z in Z if z[8]), 'solo zindanli bolge', len(js), 'bayt')
