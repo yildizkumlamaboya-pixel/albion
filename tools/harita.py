@@ -48,13 +48,19 @@ for n, c in enumerate(secili):
     q = int(f[7][1:]) if len(f) > 7 and re.fullmatch(r'Q\d', f[7]) else 0
     kita = 'OUT' if 'OUT' in f else 'ROY'
     ad = f'T{tier}_{bio}_{kita}_WLD' + (f'_Q{q}' if kita == 'OUT' else '')
-    res = kaynaklar(pre[ad]) if ad in pre and tier >= 2 else {}
-    x, y = map(float, c.get('worldmapposition').split())
     t = c.get('type')
+    res = kaynaklar(pre[ad]) if ad in pre and tier >= 2 else {}
+    tahmin = 0
+    if not res and t == 'STARTINGCITY':
+        # baslangic koylerinin kendi kaynak tablosu yok: ayni arazinin T3 bolgesindeki kaynak turleri, T1-T2 olarak
+        b3 = pre.get(f'T3_{bio}_ROY_WLD')
+        if b3:
+            res = {k: [[2, v[0][1]], [1, v[0][1]]] for k, v in kaynaklar(b3).items()}; tahmin = 1
+    x, y = map(float, c.get('worldmapposition').split())
     sehir = 1 if t.startswith('PLAYERCITY') or t == 'STARTINGCITY' else 0
     solo = [[e.get('targetid').split('-MAIN-')[-1], 1 if e.get('staticdungeonentrance') == 'Main' else 0] for e in c.iter('exit') if e.get('targettype') == 'DungeonSolo' and e.get('staticdungeonfaction')]
     grup = sum(1 for e in c.iter('exit') if e.get('targettype') == 'DungeonGroup')
-    Z.append([c.get('displayname'), round(x, 1), round(-y, 1), renk(t), tier, f[2], mob, q, solo, sehir, res, grup, kita[0], c.get('rareresourcedistribution') or 'DEFAULT'])
+    Z.append([c.get('displayname'), round(x, 1), round(-y, 1), renk(t), tier, f[2], mob, q, solo, sehir, res, grup, kita[0], c.get('rareresourcedistribution') or 'DEFAULT', tahmin])
     for e in c.iter('exit'):
         if e.get('targettype') == 'Cluster' and '@' in e.get('targetid', ''):
             h = e.get('targetid').split('@')[1]

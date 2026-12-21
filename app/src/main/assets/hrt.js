@@ -21,7 +21,8 @@ const nOran=(z,t)=>{if(t<4)return[0,0,0];const r=window.HR.r[z[14]]||window.HR.r
 const eId=(k,t,e)=>`T${t}_${KYN[k][1]}_LEVEL${e}@${e}`;
 const eFiy=(k,t,e)=>{const b=S.cities.map(c=>pr(eId(k,t,e),c,1).s).filter(Boolean);return b.length?b.reduce((a,x)=>a+x,0)/b.length:0};
 /* bolgedeki nadir kaynaklar: tur -> {n: beklenen efsunlu nokta, d: tahmini deger, e: en iyi efsun, t: kademe} */
-function nadir(z){const o={};for(const k in KYN){const l=z[10][k];if(!l)continue;let n=0,d=0,ne=[0,0,0],bt=0;
+const NADM=new Map();function nadir(z){const m=NADM.get(z);if(m&&m.f===HM.fiy)return m.o;const o=nadirHesap(z);NADM.set(z,{f:HM.fiy,o});return o}
+function nadirHesap(z){const o={};for(const k in KYN){const l=z[10][k];if(!l)continue;let n=0,d=0,ne=[0,0,0],bt=0;
   for(const[t,a]of l){const p=nOran(z,t);p.forEach((x,i)=>{if(!x)return;n+=a*x/100;ne[i]+=a*x/100;d+=a*x/100*eFiy(k,t,i+1);if(t>bt)bt=t})}
   if(n>0)o[k]={n,d,ne,e:ne[2]>=1?3:ne[1]>=1?2:1,t:bt}}return o}
 const nDeger=z=>Object.values(nadir(z)).reduce((a,x)=>a+x.d,0);
@@ -37,7 +38,7 @@ function hBilgi(){const z=HZ()[HM.sec];if(!z)return'<p class="mut c">Bilgi için
   ${z[8].length?`<div class="note mt"><b>Sabit solo zindan:</b> ${z[8].map(([d,m])=>`Sapkın zindanı ${+d} (${m?'ana giriş':'yan giriş'})`).join(', ')}. Yeni başlayanlar için T3 zindan.</div>`:''}
   ${(()=>{const so=soloIcerik(z);return so.length?`<h3>Burada çıkabilecek solo içerik</h3>${so.map(([a,p,d])=>`<div class="hk"><span style="grid-column:1/3">${d?'<b>'+a+'</b>':a}</span><i style="width:${p}%"></i><b>%${p}</b></div>`).join('')}<p class="ag">Bu bölgede rastgele bir solo giriş çıktığında hangi türden olma ihtimali (oyun dosyasındaki oranlar).</p>`:''})()}
   ${(()=>{const na=nadir(z),l=Object.entries(na).sort((a,b)=>b[1].d-a[1].d);if(!l.length)return'';return`<h3>Nadir (efsunlu) kaynaklar</h3>${l.map(([k,v])=>{const p=nOran(z,v.t);return`<div class="nk"><i style="background:${EFR[Math.max(0,v.e-1)]}"></i><div><b>${KYN[k][0]}</b> <span class="mut">T${v.t}.${v.e}'e kadar</span><div class="ag">T${v.t}'te ${p.map((x,i)=>x?`.${i+1} %${n1.format(x)}`:'').filter(Boolean).join(' · ')}</div></div><b class="r">${v.d?'~'+K(v.d):''}</b></div>`}).join('')}<p class="ag">Yüzde: bu bölgede çıkan bir kaynak noktasının efsunlu olma ihtimali (oyun dosyası). Sağdaki sayı: bölgeleri karşılaştırmak için değer puanı (kaynak miktarı × efsun ihtimali × pazar fiyatı). Yakınlaşınca haritada renkli taşlarla görünür; oyunda tam yerleri her seferinde değişir.</p>`})()}
-  ${kl.length?`<h3>Toplanabilecek kaynaklar</h3>${kl.map(k=>{const top=hzKay(z,k),en=Math.max(...kl.map(x=>hzKay(z,x)));return`<div class="hk"><span>${KYN[k][0]}</span><span class="mut">${z[10][k].map(x=>'T'+x[0]).join(' ')}</span><i style="width:${top/en*100}%"></i><b>${HM.fiy?K(hzDeger(z,k)):''}</b></div>`}).join('')}<p class="ag">Çubuk: bölgedeki kaynak noktası miktarı. ${HM.fiy?'Sağdaki sayı: bölgeleri karşılaştırmak için değer puanı (kaynak miktarı × pazar fiyatı).':''}</p>`:''}
+  ${kl.length?`<h3>Toplanabilecek kaynaklar</h3>${z[15]?'<p class="ag">Başlangıç köyünün kendi kaynak tablosu oyun dosyasında yok; türler aynı arazideki T3 bölgelerinden alındı, kademeler T1–T2 olarak gösterildi.</p>':''}${kl.map(k=>{const top=hzKay(z,k),en=Math.max(...kl.map(x=>hzKay(z,x)));return`<div class="hk"><span>${KYN[k][0]}</span><span class="mut">${z[10][k].map(x=>'T'+x[0]).join(' ')}</span><i style="width:${top/en*100}%"></i><b>${HM.fiy?K(hzDeger(z,k)):''}</b></div>`}).join('')}<p class="ag">Çubuk: bölgedeki kaynak noktası miktarı. ${HM.fiy?'Sağdaki sayı: bölgeleri karşılaştırmak için değer puanı (kaynak miktarı × pazar fiyatı).':''}</p>`:''}
   ${z[6]&&!z[9]?`<p class="ag mt">Bu bölgede ${DUS[z[6]]} kampları bulunur; bölgenin kademesinde rastgele zindanlar çıkabilir.</p>`:''}`}
 function hKazanc(){const l=[];for(const k in KYN)for(const t of[4,5,6,7,8]){const p=kFiy(k,t);if(p)l.push([k,t,p])}l.sort((a,b)=>b[2]-a[2]);
   if(!HM.fiy)return spin;if(!l.length)return'<p class="mut">Kaynak fiyatı gelmedi.</p>';
@@ -127,7 +128,7 @@ function hHazir(){if(HC.yol)return;const Z=HZ();
   const xs=Z.map(z=>z[1]),ys=Z.map(z=>z[2]);HC.sin=[Math.min(...xs)-22,Math.min(...ys)-26,Math.max(...xs)+22,Math.max(...ys)+22];
   const m=k=>{const l=Z.filter(z=>z[13]===k&&!z[9]),y=l.map(z=>z[2]).sort((a,b)=>a-b),x=l.map(z=>z[1]).sort((a,b)=>a-b);return[x[x.length>>1],y[Math.floor(y.length*.04)]-14]};HC.bas=[['KARA BÖLGELER',...m('O')],['KRALİYET KITASI',...m('R')]]}
 /* nadir kaynak taslari: filtre ya da fiyat degisince yeniden hesaplanir */
-function hNadirListe(){if(HM.nk&&HC.nad)return HC.nad;const o=[];HZ().forEach((z,n)=>{if(z[9]||!hzUy(z))return;const na=nadir(z);let r=n*7919+104729;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
+function hNadirListe(){if(HM.nk&&HC.nad)return HC.nad;const o=[];HZ().forEach((z,n)=>{if(!hzUy(z))return;const na=nadir(z);let r=n*7919+104729;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
   const l=Object.entries(na).filter(([k])=>!HM.f.k||HM.f.k===k).sort((a,b)=>(b[1].d||b[1].n)-(a[1].d||a[1].n)).slice(0,HM.f.k?1:2);
   for(const[k,v]of l){[Math.min(2,Math.round(v.ne[0]/30)),Math.min(2,Math.round(v.ne[1]/8)),v.ne[2]>=2?1:0].forEach((c,e)=>{for(let i=0;i<c;i++){const a=rnd()*6.283,d=2+rnd()*6.500;o.push([n,z[1]+Math.cos(a)*d,z[2]+Math.sin(a)*d*.85,EFR[e],KYN[k][0][0]])}})}});
   HM.nk=1;return HC.nad=o}
@@ -172,21 +173,39 @@ function hDunya(c,k,a,b,cc,e,f,X0,X1,Y0,Y1){const Z=HZ();c.setTransform(a,b,cc,a
   c.setLineDash([1.600,1.200]);c.strokeStyle='rgba(242,226,182,.55)';c.lineWidth=.55;c.stroke(HC.yollar);c.setLineDash([]);
   /* yildizlar: secili kaynagin en kazancli 5 bolgesi */
   const ust5=HC.ust5;
-  c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
-  if(k>=2.800){for(const t of hNadirListe()){if(t[1]<x0||t[1]>x1||t[2]<y0||t[2]>y1)continue;c.fillStyle=t[3];c.strokeStyle='#fff';c.lineWidth=.35;c.beginPath();c.moveTo(t[1],t[2]-1.900);c.lineTo(t[1]+1.400,t[2]);c.lineTo(t[1],t[2]+1.900);c.lineTo(t[1]-1.400,t[2]);c.closePath();c.fill();c.stroke();
-    c.fillStyle='#fff';c.font='900 1.800px Govde, sans-serif';c.fillText(t[4],t[1],t[2]+.1)}}
+  c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';const u=1/Math.max(k,1);
+  if(k>=2.800){for(const t of hNadirListe()){if(t[1]<x0||t[1]>x1||t[2]<y0||t[2]>y1)continue;const g=4.500*u;c.fillStyle=t[3];c.strokeStyle='#fff';c.lineWidth=1.100*u;c.beginPath();c.moveTo(t[1],t[2]-g*1.350);c.lineTo(t[1]+g,t[2]);c.lineTo(t[1],t[2]+g*1.350);c.lineTo(t[1]-g,t[2]);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#fff';c.font=`900 ${6.500*u}px Govde, sans-serif`;c.fillText(t[4],t[1],t[2]+.3*u)}}
   for(const n of gor){const z=Z[n];if(!uy[n])continue;const[x,y]=[z[1],z[2]];
     if(z[9])hSehir(c,z,k);
-    else if(z[4]&&k>=1.300){c.font='700 5px Govde, sans-serif';c.lineWidth=1.100;c.strokeStyle='rgba(0,0,0,.7)';c.strokeText(z[4],x,y+2);c.fillStyle='#fff';c.fillText(z[4],x,y+2)}
-    if(z[8].length){c.fillStyle='#f6e7c6';c.strokeStyle='#5a1a10';c.lineWidth=.6;c.beginPath();c.arc(x+5,y-5,2.800,0,6.283);c.fill();c.stroke();c.fillStyle='#7a1d12';c.font='900 3.800px Govde, sans-serif';c.fillText('Z',x+5,y-4.900)}
-    if(ust5.includes(n)){c.font='700 7px Govde, sans-serif';c.lineWidth=.6;c.strokeStyle='#3a220f';c.strokeText('★',x-5,y-3);c.fillStyle='#ffd54a';c.fillText('★',x-5,y-3)}
-    if(k>=2&&!z[9]){c.font='600 3.400px Govde, sans-serif';c.lineWidth=.9;c.strokeStyle='rgba(0,0,0,.75)';c.strokeText(z[0],x,y+9.500);c.fillStyle='#fff';c.fillText(z[0],x,y+9.500)}}
+    else if(z[4]&&k>=1.300){c.font=`700 ${15*u}px Govde, sans-serif`;c.lineWidth=3*u;c.strokeStyle='rgba(0,0,0,.7)';c.strokeText(z[4],x,y);c.fillStyle='#fff';c.fillText(z[4],x,y)}
+    if(z[8].length){const zx=x+15*u,zy=y-15*u;c.fillStyle='#f6e7c6';c.strokeStyle='#5a1a10';c.lineWidth=1.600*u;c.beginPath();c.arc(zx,zy,8*u,0,6.283);c.fill();c.stroke();c.fillStyle='#7a1d12';c.font=`900 ${10*u}px Govde, sans-serif`;c.fillText('Z',zx,zy+.5*u)}
+    if(ust5.includes(n)){c.font=`700 ${19*u}px Govde, sans-serif`;c.lineWidth=1.800*u;c.strokeStyle='#3a220f';c.strokeText('★',x-15*u,y-13*u);c.fillStyle='#ffd54a';c.fillText('★',x-15*u,y-13*u)}
+    if(k>=2&&!z[9]){c.font=`600 ${11.500*u}px Govde, sans-serif`;c.lineWidth=2.600*u;c.strokeStyle='rgba(0,0,0,.75)';c.strokeText(z[0],x,y-17*u);c.fillStyle='#fff';c.fillText(z[0],x,y-17*u)}
+    if(k>=3.400)hKaynakSira(c,z,x,z[9]?y-46*u:y+21*u,u)}
   if(k<2){c.font='700 13px Baslik, serif';c.lineWidth=3;c.strokeStyle='#1c3a4c';c.fillStyle='rgba(243,224,184,.8)';for(const[t,x,y]of HC.bas){c.strokeText(t,x,y);c.fillText(t,x,y)}}
 }
 function hPusula(c){const dpr=HC.dpr;
   c.setTransform(dpr,0,0,dpr,0,0);c.translate(26,30);c.fillStyle='rgba(243,224,184,.85)';c.strokeStyle='#5a381f';c.lineWidth=1.200;c.beginPath();c.arc(0,0,15,0,6.283);c.fill();c.stroke();
   c.fillStyle='#5a381f';c.beginPath();c.moveTo(0,-12);c.lineTo(3.200,0);c.lineTo(0,12);c.lineTo(-3.200,0);c.fill();c.fillStyle='#b8392b';c.beginPath();c.moveTo(0,-12);c.lineTo(3.200,0);c.lineTo(-3.200,0);c.fill();
   c.font='800 9px Baslik, serif';c.fillStyle='#5a381f';c.fillText('K',0,-20+1);c.setTransform(1,0,0,1,0,0)}
+/* bolgede cikan kaynaklar: oyunun kendi ikonlari, en yuksek kademe ve efsun halkasi */
+const IKN={};
+function kIkon(k,t){const a=`T${t}_${KYN[k][1]}`;if(IKN[a])return IKN[a];const im=new Image();im.onload=()=>{HC.surum=(HC.surum||0)+1;hIste()};im.src=`https://render.albiononline.com/v1/item/${a}.png?size=64`;return IKN[a]=im}
+const KRENK={o:'#8a5a2b',t:'#8d8a80',c:'#5d6b7a',d:'#a0522d',l:'#6a8f3a'};
+/* her kaynak rozeti bir kez kucuk resme cizilir, sonra sadece kopyalanir (hizli) */
+const ROZ={};
+function rozet(k,t,e){const key=k+t+e,im=kIkon(k,t),hazir=im.complete&&im.naturalWidth>0;let r=ROZ[key];if(r&&r.h===hazir)return r.cv;
+  const d=Math.min(2,window.devicePixelRatio||1),P=34,cv=document.createElement('canvas');cv.width=cv.height=Math.round(P*d);const c=cv.getContext('2d');c.scale(d,d);
+  const cx=P/2,cy=13,rr=10;c.textAlign='center';c.textBaseline='middle';
+  c.fillStyle='rgba(20,13,7,.8)';c.beginPath();c.arc(cx,cy,rr,0,6.283);c.fill();
+  if(hazir)c.drawImage(im,cx-rr*1.100,cy-rr*1.100,rr*2.200,rr*2.200);else{c.fillStyle=KRENK[k];c.beginPath();c.arc(cx,cy,rr*.72,0,6.283);c.fill();c.fillStyle='#fff';c.font='800 9px Govde, sans-serif';c.fillText(KYN[k][0][0],cx,cy+.4)}
+  c.lineWidth=2.200;c.strokeStyle=e?EFR[e-1]:'#c9a66b';c.beginPath();c.arc(cx,cy,rr,0,6.283);c.stroke();
+  c.font='800 8.500px Govde, sans-serif';c.lineWidth=2.400;c.strokeStyle='#000';c.lineJoin='round';c.strokeText('T'+t,cx,cy+rr+5.500);c.fillStyle='#ffe2a0';c.fillText('T'+t,cx,cy+rr+5.500);
+  ROZ[key]={cv,h:hazir};return cv}
+function hKaynakSira(c,z,x,y,u){const l=Object.keys(KYN).filter(k=>z[10][k]).sort((a,b)=>hzKay(z,b)-hzKay(z,a)).filter(k=>!HM.f.k||HM.f.k===k).slice(0,3);if(!l.length)return;
+  const na=z[4]>=4?nadir(z):{},w=23*u,bas=x-(l.length-1)*w/2,P=34*u;
+  l.forEach((k,i)=>{const t=Math.max(...z[10][k].map(q=>q[0])),e=na[k]&&na[k].e||0;c.drawImage(rozet(k,t,e),bas+i*w-P/2,y-13*u,P,P)})}
 /* ekran noktasindan bolge: Voronoi oldugu icin en yakin merkez */
 function hBolgeBul(sx,sy){const v=HM.v,wx=v.cx+(sx-HC.W/2)/v.k,wy=v.cy+(sy-HC.H/2)/v.k;let en=-1,ed=1e9;HZ().forEach((z,n)=>{const d=(z[1]-wx)**2+(z[2]-wy)**2;if(d<ed){ed=d;en=n}});return ed<20*20?en:-1}
 window.hEkran=n=>{const z=HZ()[n],v=HM.v,r=HC.cv.getBoundingClientRect();return[r.left+HC.W/2+(z[1]-v.cx)*v.k,r.top+HC.H/2+(z[2]-v.cy)*v.k]};

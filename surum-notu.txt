@@ -1,1 +1,1 @@
-Haritada şehirler yeniden çizildi: kraliyet şehirleri kendi renginde bayraklı kaleler, Caerleon büyük kara kale, Rest kaleleri, taş kemerli portallar ve köyler. Şehir adları tabelalarda.
+Haritada yakınlaşınca her bölgede hangi kaynağın hangi kademede çıktığı oyundaki simgeleriyle görünür (köyler dahil); çevresindeki renkli halka efsunlu çıkabileceğini gösterir. Yakınlaşınca yazılar ve işaretler artık büyümüyor.
