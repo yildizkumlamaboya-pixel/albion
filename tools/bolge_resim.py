@@ -17,6 +17,22 @@ os.makedirs(f'{KOK}/bolge', exist_ok=True)
 MK = {'dungeon_group': 'G', 'dungeon_elite': 'E', 'Castle': 'K', 'Castle_Outpost': 'k', 'Harbor': 'H', 'Bank': 'B', 'Blackmarket_Bank': 'B',
       'Marketplace': 'M', 'Blackmarket': 'R', 'Arena': 'A', 'Expedition': 'X'}
 NOD = {'WOOD': 'o', 'ROCK': 't', 'ORE': 'c', 'HIDE': 'd', 'FIBER': 'l', 'BALIK': 'f'}; SEV = {'LOW': 1, 'MEDIUM': 2, 'HIGH': 3, 'FISH': 1, 'SWARM': 2, 'TREASURE': 3, 'OCEAN': 4}
+import numpy as np
+from PIL import ImageFilter
+def yar_ekle(im, ppu):
+    """oyundaki gibi denizden yukselen kiyi: karanin altina toprak yar ve denize golge"""
+    a = np.asarray(im.getchannel('A'), float) / 255; h = max(2, int(round(.9 * ppu))); g = max(3, int(round(2.2 * ppu)))
+    def kay(x, d): o = np.zeros_like(x); o[d:] = x[:-d]; return o
+    yar = np.clip(np.maximum.reduce([kay(a, i) for i in range(1, h + 1)]) - a, 0, 1)
+    gol = np.asarray(Image.fromarray((kay(a, g) * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(g * .8)), float) / 255
+    gol = np.clip(gol - a - yar, 0, 1) * .55
+    rgb = np.asarray(im.convert('RGB'), float)
+    ust = np.zeros_like(rgb); ust[...] = (88, 72, 42)
+    alt = np.zeros_like(rgb); alt[...] = (8, 18, 28)
+    toplam = a + yar + gol
+    renk = (rgb * a[..., None] + ust * yar[..., None] + alt * gol[..., None]) / np.maximum(toplam, 1e-6)[..., None]
+    out = np.dstack([renk, np.clip(toplam, 0, 1) * 255]).clip(0, 255).astype(np.uint8)
+    return Image.fromarray(out, 'RGBA')
 R315 = math.radians(315)
 def isin(poly, cx, cy, ux, uy):
     en = 1e9
@@ -40,7 +56,7 @@ for n, (z, c) in enumerate(zip(Z, secili)):
     sehir = bool(z[9]); M = 1024 if sehir else 512
     cati = CATI.get(z[0].replace(' Portal', ''), (128, 70, 44) if sehir else (96, 96, 110))
     mer = C.merkez(c.get('file')) if z[0] in CATI else None
-    rgba, nokta, (cx, cz, yar) = C.ciz(c.get('file'), bio if bio in C.RENK else z[5], n * 17 + 3, N=1024 if sehir else 512, sehir=cati, mer=mer)
+    rgba, nokta, (cx, cz, yar) = C.ciz(c.get('file'), bio if bio in C.RENK else z[5], n * 17 + 3, N=1024 if sehir else 512, sehir=cati, mer=mer, kent=sehir)
     al = rgba.getchannel('A'); kiyi = 1 if sum(1 for v in al.getdata() if v < 128) > al.size[0] * al.size[1] * .04 else 0
     R = statistics.mean(math.hypot(z[12][i] - z[1], z[12][i + 1] - z[2]) for i in range(0, len(z[12]), 2))
     Rm = max(math.hypot(z[12][i] - z[1], z[12][i + 1] - z[2]) for i in range(0, len(z[12]), 2))
@@ -48,6 +64,7 @@ for n, (z, c) in enumerate(zip(Z, secili)):
     if mer: s = max(s, R * .92 / mer[2])
     yarim = yar * math.sqrt(2) * s
     don = C.dondur(rgba, M)
+    don = yar_ekle(don, M / (2 * yarim))
     don.save(f'{KOK}/bolge/{n}.webp', 'WEBP', quality=72, method=6)
     def yer(x, zz):
         dx, dz = (x - cx) * s, (zz - cz) * s
@@ -81,6 +98,7 @@ for n, (z, c) in enumerate(zip(Z, secili)):
     dunya.paste(taban, (ox, oy), mask)
     if n % 40 == 0: print(n, flush=True)
     if sehir: print(z[0], round(s, 4), mer and round(mer[2]), flush=True)
+dunya = yar_ekle(dunya, PX)
 dunya.save(f'{KOK}/dunya.webp', 'WEBP', quality=78, method=6)
 D['d'] = [round(X0, 2), round(Y0, 2), PX, DW, DH]
 import balik; D['b'] = balik.tablolar()

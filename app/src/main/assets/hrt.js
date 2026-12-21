@@ -53,7 +53,7 @@ V.harita=()=>{setTimeout(hBaslat,0);if(!HM.fiy&&!HM.yuk){HM.yuk=1;prices(Object.
   return pap('Albion haritası',`<div class="bfilt">${se('k',[['','Bütün kaynaklar'],...Object.entries(KYN).map(([k,v])=>[k,v[0]])],f.k)}${se('t',[[0,'Bütün kademeler'],...[2,3,4,5,6,7,8].map(t=>[t,'Kademe '+t])],f.t)}
     ${se('d',[['','Bütün düşmanlar'],...Object.entries(DUS)],f.d)}${se('z',[['','Bütün bölgeler'],['rast','Rastgele solo zindan çıkan'],['nadir','Nadir kaynağı en değerli 25'],['av','Efsunlu kaynak avı sonuçları'],['solo','Sabit solo zindanlı']],f.z)}</div>
     <div class="hcer"><div class="hkut" id="hkut"><canvas id="hcv"></canvas></div><div class="hbtn"><button ${A('hzoom',{v:1})} aria-label="Yakınlaştır">+</button><button ${A('hzoom',{v:-1})} aria-label="Uzaklaştır">−</button><button ${A('hsifir')} aria-label="Haritayı sıfırla">⟲</button></div></div>
-    <div class="hkat"><span>Göster:</span>${[['ad','İsimler'],['k','Kademe'],['i','Bölge içi'],['o','Toplama noktaları'],['b','Balık noktaları'],['r','Kaynaklar'],['n','Nadir taşlar'],['y','Yollar']].map(([k,l])=>`<button class="${HM.kat[k]?'on':''}" ${A('hkat',{v:k})} aria-pressed="${!!HM.kat[k]}">${l}</button>`).join('')}</div><div class="hlej">${Object.values(RK).map(r=>`<span><i style="background:${r[2]}"></i>${r[0]}</span>`).join('')}<span><i class="z">Z</i>Solo zindan</span><span><i class="gem" style="background:${EFR[0]}"></i><i class="gem" style="background:${EFR[1]}"></i><i class="gem" style="background:${EFR[2]}"></i>Nadir kaynak .1/.2/.3</span>${f.k?'<span><b class="yldz">★</b>En kazançlı 5</span>':''}</div>
+    <div class="hkat"><span>Göster:</span>${[['ad','İsimler'],['rk','Risk renkleri'],['k','Kademe'],['i','Bölge içi'],['o','Toplama noktaları'],['b','Balık noktaları'],['r','Kaynaklar'],['n','Nadir taşlar'],['y','Yollar']].map(([k,l])=>`<button class="${HM.kat[k]?'on':''}" ${A('hkat',{v:k})} aria-pressed="${!!HM.kat[k]}">${l}</button>`).join('')}</div><div class="hlej">${Object.values(RK).map(r=>`<span><i style="background:${r[2]}"></i>${r[0]}</span>`).join('')}<span><i class="z">Z</i>Solo zindan</span><span><i class="gem" style="background:${EFR[0]}"></i><i class="gem" style="background:${EFR[1]}"></i><i class="gem" style="background:${EFR[2]}"></i>Nadir kaynak .1/.2/.3</span>${f.k?'<span><b class="yldz">★</b>En kazançlı 5</span>':''}</div>
     <p class="ag c">${n} bölge${f.k||f.t||f.d||f.z?' seçimine uyuyor':''} · sürükle, iki parmakla yakınlaştır, bölgeye dokun. Nadir kaynak taşları yakınlaşınca görünür.</p>`)
   +vAv()+vBalik()+pap('Gerçek görünümlü haritalar',`<p class="mut">Topluluk sitelerindeki haritalar uygulamanın içinde açılır; Kapat ile buraya dönersin.</p><div class="row mt"><button class="b2" ${A('hsite',{v:'https://www.albionfreemarket.com/albion-map'})}>Albion Free Market</button><button class="b2" ${A('hsite',{v:'https://guildorder.com/maps'})}>GuildOrder</button></div><p class="ag mt">Bu siteler Kervan'a ait değildir; Sandbox Interactive ile de bağlantıları yoktur.</p>`)
   +pap('Bölge',`<div id="hbil">${hBilgi()}</div>`)+pap('Ne toplasam kazanırım?',hKazanc())
@@ -149,7 +149,7 @@ function aDoku(tur){if(BDOKU[tur])return BDOKU[tur];const N=256,cv=document.crea
     for(let i=0;i<45;i++){const x=R(0,N),y=R(0,N);daire(x+.8,y+1,R(2,3.500),'#3a3518',.35);daire(x,y,R(2,3.500),sec(['#6f7038','#7d7a3c']))}}
   return BDOKU[tur]=cv}
 function aDesen(c,tur){const p=c.createPattern(aDoku(tur==='MN'?'MN':tur),'repeat');if(p.setTransform)p.setTransform(new DOMMatrix().scale(.17));return p}
-HM.kat=HM.kat||{ad:1,k:0,r:0,n:0,y:0,i:1,o:0};
+HM.kat=HM.kat||{ad:1,k:0,r:0,n:0,y:0,i:1,o:0,rk:0};
 /* boyali bolge resimleri: oyunun bolge yerlesim verisinden tools/bolge_resim.py ile uretilir */
 let BTIK=0;const BIMG=new Map();
 function bYuklendi(){if(BTIK)return;BTIK=setTimeout(()=>{BTIK=0;HC.surum=(HC.surum||0)+1;hIste()},120)}
@@ -200,7 +200,7 @@ const GLIF={
   saz(c,x,y,s){c.fillStyle='#2a4a46';c.beginPath();c.ellipse(x,y,2.4*s,s,0,0,6.283);c.fill();c.fillStyle='#4f7a74';c.beginPath();c.ellipse(x-.5*s,y-.2*s,s,.35*s,0,0,6.283);c.fill();
     c.strokeStyle='#7f9a5c';c.lineWidth=.3*s;c.beginPath();c.moveTo(x+1.8*s,y+.2*s);c.lineTo(x+1.8*s,y-2*s);c.moveTo(x-2*s,y+.3*s);c.lineTo(x-2*s,y-1.2*s);c.stroke()},
   kum(c,x,y,s){c.strokeStyle='#e2cf98';c.lineWidth=.5*s;c.beginPath();c.moveTo(x-2.6*s,y+s);c.quadraticCurveTo(x,y-s,x+2.6*s,y+s);c.stroke();c.strokeStyle='#8a7444';c.lineWidth=.4*s;c.beginPath();c.moveTo(x-1.6*s,y+1.9*s);c.quadraticCurveTo(x,y+.7*s,x+1.6*s,y+1.9*s);c.stroke()}};
-function hDeniz(c){const{W,H,dpr}=HC;c.setTransform(dpr,0,0,dpr,0,0);if(!HC.dz||HC.dz.W!==W||HC.dz.H!==H){const g=c.createRadialGradient(W/2,H*.45,0,W/2,H*.45,Math.max(W,H)*.8);g.addColorStop(0,'#3f7690');g.addColorStop(1,'#1c3a4c');HC.dz={g,W,H}}c.fillStyle=HC.dz.g;c.fillRect(0,0,W,H)}
+function hDeniz(c){const{W,H,dpr}=HC;c.setTransform(dpr,0,0,dpr,0,0);if(!HC.dz||HC.dz.W!==W||HC.dz.H!==H){const g=c.createRadialGradient(W/2,H*.45,0,W/2,H*.45,Math.max(W,H)*.8);g.addColorStop(0,'#2c5a80');g.addColorStop(.6,'#1e4262');g.addColorStop(1,'#11283a');HC.dz={g,W,H}}c.fillStyle=HC.dz.g;c.fillRect(0,0,W,H)}
 /* donmayi onlemek icin: uzaktan bakarken butun harita bir kez resme cizilir, kaydirirken sadece o resim tasinir */
 function hOnbellek(k){const s=HC.sin,dpr=HC.dpr,w=Math.ceil((s[2]-s[0])*k*dpr),h=Math.ceil((s[3]-s[1])*k*dpr);if(w*h>6e6||w>3000||h>3000)return null;
   if(HC.on&&Math.abs(HC.on.k/k-1)<.001&&HC.on.surum===HC.surum)return HC.on;const cv=HC.on&&HC.on.cv.width===w&&HC.on.cv.height===h?HC.on.cv:document.createElement('canvas');cv.width=w;cv.height=h;
@@ -231,8 +231,8 @@ function hUstKatman(c,k,gor,uy,x0,x1,y0,y1){const Z=HZ();
     else if(z[4]&&k>=1.300&&HM.kat.k){c.font=`700 ${15*u}px Govde, sans-serif`;c.lineWidth=3*u;c.strokeStyle='rgba(0,0,0,.7)';c.strokeText(z[4],x,y);c.fillStyle='#fff';c.fillText(z[4],x,y)}
     if(z[8].length&&!(k>=4&&HM.kat.i)){const zx=x+15*u,zy=y-15*u;c.fillStyle='#f6e7c6';c.strokeStyle='#5a1a10';c.lineWidth=1.600*u;c.beginPath();c.arc(zx,zy,8*u,0,6.283);c.fill();c.stroke();c.fillStyle='#7a1d12';c.font=`900 ${10*u}px Govde, sans-serif`;c.fillText('Z',zx,zy+.5*u)}
     if(ust5.includes(n)){c.font=`700 ${19*u}px Govde, sans-serif`;c.lineWidth=1.800*u;c.strokeStyle='#3a220f';c.strokeText('★',x-15*u,y-13*u);c.fillStyle='#ffd54a';c.fillText('★',x-15*u,y-13*u)}
-    if(k>=1.800&&!z[9]&&HM.kat.ad){const ky=HM.kat.k?y-17*u:y;c.font=`700 ${11*u}px Baslik, serif`;const w=c.measureText(z[0]).width/2+2*u,h=7*u;
-      if(!etiket.some(b=>Math.abs(b[0]-x)<b[2]+w&&Math.abs(b[1]-ky)<h*2)){etiket.push([x,ky,w]);c.lineWidth=3*u;c.strokeStyle='rgba(16,10,4,.8)';c.strokeText(z[0],x,ky);c.fillStyle='#f6ead0';c.fillText(z[0],x,ky)}}
+    if(k>=1.800&&!z[9]&&HM.kat.ad){const ky=HM.kat.k?y-17*u:y;c.font=`italic 700 ${11*u}px Baslik, serif`;const w=c.measureText(z[0].toLocaleUpperCase('en')).width/2+2*u,h=7*u;
+      if(!etiket.some(b=>Math.abs(b[0]-x)<b[2]+w&&Math.abs(b[1]-ky)<h*2)){etiket.push([x,ky,w]);const T=z[0].toLocaleUpperCase('en');c.fillStyle='rgba(30,16,4,.75)';c.fillText(T,x+1.300*u,ky+1.600*u);c.lineWidth=2.400*u;c.strokeStyle='#3a1f08';c.strokeText(T,x,ky);c.fillStyle='#f2a444';c.fillText(T,x,ky)}}
     if(k>=3.400&&(HM.kat.r||HM.f.k))hKaynakSira(c,z,x,z[9]?y-46*u:y+21*u,u)}
 }
 const ISIM={S:['Z','#7a1d12','#f6e7c6','Solo zindan'],G:['⚔','#4a2a6a','#efe2ff','Grup zindanı'],E:['☠','#3a0d0d','#ffd9d0','Elit zindan'],K:['♜','#6b4a12','#ffe39a','Kale'],k:['⚑','#5a3a12','#f3e0b8','Karakol'],
@@ -264,15 +264,14 @@ function hDunya(c,k,a,b,cc,e,f,X0,X1,Y0,Y1,ustKatman){const Z=HZ();c.setTransfor
   const x0=X0-12,x1=X1+12,y0=Y0-12,y1=Y1+12,gor=[];
   for(let n=0;n<Z.length;n++){const b=HC.kut[n];if(b[2]>=x0&&b[0]<=x1&&b[3]>=y0&&b[1]<=y1)gor.push(n)}
   const uy=HC.uy;
-  c.lineJoin='round';c.strokeStyle='rgba(118,176,186,.35)';c.lineWidth=9;for(const n of gor)c.stroke(HC.yol[n]);
-  c.strokeStyle='rgba(158,208,208,.55)';c.lineWidth=4.500;for(const n of gor)c.stroke(HC.yol[n]);
-  c.strokeStyle='rgba(240,248,240,.55)';c.lineWidth=1.600;for(const n of gor)c.stroke(HC.yol[n]);
+  c.lineJoin='round';c.strokeStyle='rgba(70,120,150,.28)';c.lineWidth=7;for(const n of gor)c.stroke(HC.yol[n]);
   for(const n of gor){c.fillStyle=ARZ[Z[n][5]]||'#7a7a5a';c.lineWidth=1.200;c.strokeStyle=c.fillStyle;c.stroke(HC.yol[n])}
   const DS={};for(const n of gor){const b=Z[n][5];c.fillStyle=DS[b]||(DS[b]=aDesen(c,b));c.fill(HC.yol[n])}
   const dr=bDunya();if(dr){const d=HR.d;c.drawImage(dr,d[0],d[1],d[3]/d[2],d[4]/d[2])}
   if(k>=3.200)for(const n of gor){const im=bResim(n),z=Z[n];if(!im)continue;const h=z[17][0];c.save();c.clip(HC.yol[n]);c.drawImage(im,z[1]-h,z[2]-h,2*h,2*h);c.restore()}
   c.globalAlpha=.07;for(const n of gor){c.fillStyle=RK[Z[n][3]][2];c.fill(HC.yol[n])}c.globalAlpha=1;
-  c.lineWidth=Math.min(1.600,3.400/k);for(const n of gor){c.strokeStyle=RK[Z[n][3]][2];c.globalAlpha=.85;c.stroke(HC.yol[n])}c.globalAlpha=1;c.lineWidth=Math.min(.35,.8/k);c.strokeStyle='rgba(20,12,6,.8)';for(const n of gor)c.stroke(HC.yol[n]);
+  if(HM.kat.rk){c.lineWidth=Math.min(1.600,3.400/k);for(const n of gor){c.strokeStyle=RK[Z[n][3]][2];c.globalAlpha=.85;c.stroke(HC.yol[n])}c.globalAlpha=1}
+  c.lineWidth=Math.min(.5,1.300/k);c.strokeStyle='rgba(74,58,30,.85)';for(const n of gor)c.stroke(HC.yol[n]);c.lineWidth=Math.min(.35,.8/k);c.strokeStyle='rgba(20,12,6,0)';
   c.fillStyle='rgba(18,12,7,.62)';for(const n of gor)if(!uy[n])c.fill(HC.yol[n]);
   if(HM.kat.y&&k>=1.300){c.lineCap='round';c.strokeStyle='rgba(52,34,16,.55)';c.lineWidth=Math.max(.5,1.700/k);c.stroke(HC.yollar);c.strokeStyle='rgba(226,203,146,.95)';c.lineWidth=Math.max(.26,.9/k);c.stroke(HC.yollar);c.lineCap='butt'}
   /* yildizlar: secili kaynagin en kazancli 5 bolgesi */
