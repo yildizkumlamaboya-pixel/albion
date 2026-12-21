@@ -182,3 +182,5 @@ details.ek{margin:6px 0 4px;border:1px solid var(--line);border-radius:5px;backg
 .avr{grid-column:1/-1;display:flex;gap:6px}.avr button{flex:1;min-height:42px;border-radius:5px;border:2px solid var(--r);background:#f3e0b8;font-weight:800;color:#3a220f;opacity:.55}
 .avr button.on{background:var(--r);color:#fff;opacity:1;text-shadow:0 1px 1px #000}
 .avno{flex:none;width:30px;height:30px;border-radius:50%;background:#2e1b10;color:#ffe2a0;display:grid;place-items:center;font:800 15px Govde}
+.hkat{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px}.hkat span{font-weight:700;font-size:14px;margin-right:2px}
+.hkat button{min-height:36px;padding:2px 11px;border-radius:18px;border:2px solid #7d5228;background:#f3e0b8;font-weight:700;color:#5b3517;font-size:14px}.hkat button.on{background:#2e1b10;color:#ffe2a0;border-color:var(--gold2)}
