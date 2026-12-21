@@ -9,6 +9,8 @@ def boyut(n):
 def tur(n):
     if n.startswith(('XMAS', 'EASTER', 'HALLOWEEN', 'ANNIVERSARY', 'SPAWNPOINT', 'LOCATIONMARKER', 'INVISIBLE', 'REALESTATE', 'FWARFARE_FORTRESS_POINTLIGHT')): return None
     if 'SEALEVEL' in n: return 'deniz'
+    if n.startswith('FISHINGZONE_') and '_SPOT_' in n: return 'balik'
+    if n.startswith('FISHINGZONE_OCEAN'): return None
     if 'FILL_ROCK' in n or 'NOCOL' in n and 'WATER' in n: return None
     if 'FISHINGZONE_FRESHWATER_BASE' in n or ('WATER' in n and 'FORD' not in n and 'VEG_WATER' not in n and 'TREE' not in n) or ('RIVER' in n and 'GROUND' not in n): return 'su'
     if 'FORD' in n: return 'sig'
@@ -65,6 +67,10 @@ def ciz(dosya, bio, tohum, N=N, sehir=None, mer=None):
         if t is None: continue
         if t == 'blok':
             a, b = P(x, z); dr['hep'].rectangle([a - 6 / res, b - 6 / res, a + 6 / res, b + 6 / res], fill=255); continue
+        if t == 'balik':
+            m = re.match(r'FISHINGZONE_(FRESHWATER|OCEAN)_SPOT_(FISH|SWARM|TREASURE)', n)
+            if m: nokta.append(('BALIK', 'OCEAN' if m.group(1) == 'OCEAN' else m.group(2), x, z))
+            continue
         if t == 'nokta':
             m = re.match(r'(WOOD|ROCK|ORE|HIDE|FIBER)_(LOW|MEDIUM|HIGH)_NODE', n)
             if m: nokta.append((m.group(1), m.group(2), x, z))

@@ -16,7 +16,7 @@ idx = {c.get('id'): n for n, c in enumerate(secili)}
 os.makedirs(f'{KOK}/bolge', exist_ok=True)
 MK = {'dungeon_group': 'G', 'dungeon_elite': 'E', 'Castle': 'K', 'Castle_Outpost': 'k', 'Harbor': 'H', 'Bank': 'B', 'Blackmarket_Bank': 'B',
       'Marketplace': 'M', 'Blackmarket': 'R', 'Arena': 'A', 'Expedition': 'X'}
-NOD = {'WOOD': 'o', 'ROCK': 't', 'ORE': 'c', 'HIDE': 'd', 'FIBER': 'l'}; SEV = {'LOW': 1, 'MEDIUM': 2, 'HIGH': 3}
+NOD = {'WOOD': 'o', 'ROCK': 't', 'ORE': 'c', 'HIDE': 'd', 'FIBER': 'l', 'BALIK': 'f'}; SEV = {'LOW': 1, 'MEDIUM': 2, 'HIGH': 3, 'FISH': 1, 'SWARM': 2, 'TREASURE': 3, 'OCEAN': 4}
 R315 = math.radians(315)
 def isin(poly, cx, cy, ux, uy):
     en = 1e9
@@ -83,5 +83,6 @@ for n, (z, c) in enumerate(zip(Z, secili)):
     if sehir: print(z[0], round(s, 4), mer and round(mer[2]), flush=True)
 dunya.save(f'{KOK}/dunya.webp', 'WEBP', quality=78, method=6)
 D['d'] = [round(X0, 2), round(Y0, 2), PX, DW, DH]
+import balik; D['b'] = balik.tablolar()
 open(f'{KOK}/harita.js', 'w').write(bas + 'window.HR=' + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + ';\n')
 print('bitti', DW, DH)
