@@ -38,7 +38,7 @@ public class Gozat extends Activity {
     baslik.setSingleLine(true); baslik.setEllipsize(android.text.TextUtils.TruncateAt.END); baslik.setText(ilk.getHost());
     ust.addView(baslik, new LinearLayout.LayoutParams(0, -2, 1));
     Button kapat = new Button(this, null, android.R.attr.borderlessButtonStyle);
-    kapat.setText("Kapat"); kapat.setTextColor(0xffffe2a0); kapat.setTextSize(15); kapat.setContentDescription("Kapat");
+    kapat.setText("Kapat"); kapat.setAllCaps(false); kapat.setTextColor(0xffffe2a0); kapat.setTextSize(15); kapat.setContentDescription("Kapat");
     kapat.setOnClickListener(v -> finish());
     ust.addView(kapat, new LinearLayout.LayoutParams(-2, (int) (52 * dp)));
     kok.addView(ust, new LinearLayout.LayoutParams(-1, -2));
