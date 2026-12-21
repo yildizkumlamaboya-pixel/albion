@@ -132,6 +132,9 @@ public class MainActivity extends Activity {
     @JavascriptInterface public void installUpdate() { runOnUiThread(() -> Guncelle.kur(MainActivity.this)); }
 
     @JavascriptInterface public void schedule(String json) { Alarm.set(getApplicationContext(), json); }
+    @JavascriptInterface public boolean browse(String url) {
+      Uri u = Uri.parse(url); if (!Gozat.izinli(u)) return false;
+      runOnUiThread(() -> startActivity(new Intent(MainActivity.this, Gozat.class).setData(u))); return true; }
     @JavascriptInterface public String takeGo() { String g = git; git = ""; return g; }
     @JavascriptInterface public void setPriceAlarms(String json) { FiyatAlarm.kaydet(getApplicationContext(), json); }
     @JavascriptInterface public void checkPriceAlarms() { pool.execute(() -> FiyatAlarm.bak(getApplicationContext())); }

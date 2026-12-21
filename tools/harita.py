@@ -72,7 +72,7 @@ def kes(poly, a, b, c):
         if fp * fq < 0:
             t = fp / (fp - fq); o.append((p[0]+t*(q[0]-p[0]), p[1]+t*(q[1]-p[1])))
     return o
-R = 13.5
+R = 18.5
 for z in Z:
     x, y = z[1], z[2]
     poly = [(x+R*math.cos(math.pi/9*k), y+R*math.sin(math.pi/9*k)) for k in range(18)]
@@ -82,7 +82,7 @@ for z in Z:
         if dx*dx+dy*dy > 4*R*R: continue
         # z'ye w'den yakin noktalar: 2(w-z).p <= |w|^2-|z|^2
         poly = kes(poly, 2*dx, 2*dy, (w[1]**2+w[2]**2)-(x*x+y*y))
-    z.insert(12, [round(v, 1) for pt in poly for v in pt])
+    z.insert(12, poly)
 # rastgele solo icerik: kita + kademe -> [(ad, agirlik)]
 rd = json.load(open(rd_yol))['randomdungeons']
 LL = lambda x: x if isinstance(x, list) else [x]
@@ -94,6 +94,27 @@ for c in LL(rd['RandomExitDistribution']['Continent']):
         for ct in LL(st['ClusterTier']):
             ex = [[e['@name'], int(e['@weight'])] for e in LL(ct.get('RandomExit', [])) if int(e['@weight']) > 0]
             SOLO.setdefault(c['@name'][0] + ct['@tier'], []).append(ex)
+# sinirlari oyundaki gibi duzensiz yap: ortak kenar iki bolgede de ayni sekilde kivrilir
+import hashlib, random
+def anahtar(p): return (round(p[0]*2)/2, round(p[1]*2)/2)
+def kivir(p, q):
+    a, b = anahtar(p), anahtar(q); ters = a > b
+    if ters: p, q = q, p
+    a, b = anahtar(p), anahtar(q)
+    rnd = random.Random(hashlib.md5(repr((a, b)).encode()).hexdigest())
+    dx, dy = q[0]-p[0], q[1]-p[1]; L = math.hypot(dx, dy) or 1
+    nx, ny = -dy/L, dx/L; ara = []
+    n = 3 if L > 4 else 1
+    for k in range(1, n+1):
+        t = k/(n+1); o = (rnd.random()-.5)*L*0.28
+        ara.append((p[0]+dx*t+nx*o, p[1]+dy*t+ny*o))
+    return ara[::-1] if ters else ara
+for z in Z:
+    poly = z[12]; yeni = []
+    for i in range(len(poly)):
+        p, q = poly[i], poly[(i+1) % len(poly)]
+        yeni.append(p); yeni += kivir(p, q)
+    z[12] = [round(v, 1) for pt in yeni for v in pt]
 js = 'window.HR=' + json.dumps({'z': Z, 'l': sorted(L), 's': SOLO}, ensure_ascii=False, separators=(',', ':')) + ';\n'
 open('app/src/main/assets/harita.js', 'w').write('/* oyun verisinden uretildi: tools/harita.py */\n' + js)
 print(len(Z), 'bolge', len(L), 'yol', sum(1 for z in Z if z[8]), 'solo zindanli bolge', len(js), 'bayt')

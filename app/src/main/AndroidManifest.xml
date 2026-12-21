@@ -10,6 +10,7 @@
       android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density|fontScale">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
+    <activity android:name=".Gozat" android:exported="false" android:screenOrientation="portrait" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode"/>
     <receiver android:name=".Guncelle" android:exported="false"/>
     <receiver android:name=".Alarm" android:exported="false"/>
     <receiver android:name=".FiyatAlarm" android:exported="false"/>

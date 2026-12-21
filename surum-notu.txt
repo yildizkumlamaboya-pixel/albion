@@ -1,1 +1,1 @@
-Harita daha gerçekçi: deniz, kıyılar, arazi dokuları, şehir simgeleri. Her bölgede hangi solo içeriğin çıkabileceği (T5 dahil rastgele solo zindanlar) ve yeni filtre: rastgele solo zindan çıkan bölgeler.
+Harita yenilendi: bölgeler boşluksuz ve düzensiz sınırlı, dağ, orman, tepe, bataklık ve kum süslemeleri. Gerçek görünümlü topluluk haritaları artık uygulamanın içinde açılıyor.
