@@ -115,6 +115,7 @@ function sehirTabela(c,ad,x,y,buyuk,k){const f=(buyuk?13:10.500)/Math.max(.8,k);
   c.fillStyle='#f3e0b8';c.strokeStyle='#5a381f';c.lineWidth=.45;c.beginPath();c.moveTo(x-w/2,y-h/2);c.lineTo(x+w/2,y-h/2);c.lineTo(x+w/2+f*.35,y);c.lineTo(x+w/2,y+h/2);c.lineTo(x-w/2,y+h/2);c.lineTo(x-w/2-f*.35,y);c.closePath();c.fill();c.stroke();
   c.fillStyle='#3a220f';c.fillText(ad,x,y+.15)}
 function hSehir(c,z,k){const tur=sehirTur(z[0]),r=SRK[z[0]]||SRK[z[0].replace(' Portal','')]||'#c9a227',buyuk=tur==='kale'||tur==='caer'||tur==='rest';
+  if(k>=4.500&&BIMG.get(HZ().indexOf(z))?.naturalWidth){c.textAlign='center';c.textBaseline='middle';sehirTabela(c,z[0].replace(' Portal',' Portalı'),z[1],z[2],buyuk,k);return}
   const hedef=(buyuk?(k<1?30:Math.min(58,40+k*3)):(k<1?18:30))*(tur==='caer'?1.150:1),s=hedef/((tur==='caer'?18:tur==='koy'||tur==='portal'?10:15)*k);
   SEHIRCIZ[tur](c,z[1],z[2],s,r);
   if(buyuk||k>=2){c.textAlign='center';c.textBaseline='middle';sehirTabela(c,z[0].replace(' Portal',' Portalı'),z[1],z[2]+(tur==='caer'?4.600:3.900)*s+(buyuk?13:10.500)/Math.max(.8,k)*.85,buyuk,k)}}

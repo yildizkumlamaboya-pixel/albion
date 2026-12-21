@@ -17,27 +17,46 @@ os.makedirs(f'{KOK}/bolge', exist_ok=True)
 MK = {'dungeon_group': 'G', 'dungeon_elite': 'E', 'Castle': 'K', 'Castle_Outpost': 'k', 'Harbor': 'H', 'Bank': 'B', 'Blackmarket_Bank': 'B',
       'Marketplace': 'M', 'Blackmarket': 'R', 'Arena': 'A', 'Expedition': 'X'}
 NOD = {'WOOD': 'o', 'ROCK': 't', 'ORE': 'c', 'HIDE': 'd', 'FIBER': 'l'}; SEV = {'LOW': 1, 'MEDIUM': 2, 'HIGH': 3}
-R315 = math.radians(315); c3, s3 = math.cos(R315), math.sin(R315)
-PX = 4.0   # dunya resmi: birim basina piksel
+R315 = math.radians(315)
+def isin(poly, cx, cy, ux, uy):
+    en = 1e9
+    for i in range(0, len(poly), 2):
+        x1, y1, x2, y2 = poly[i], poly[i+1], poly[(i+2) % len(poly)], poly[(i+3) % len(poly)]
+        ex, ey = x2-x1, y2-y1; de = ux*ey - uy*ex
+        if abs(de) < 1e-9: continue
+        t = ((x1-cx)*ey - (y1-cy)*ex) / de; v = ((x1-cx)*uy - (y1-cy)*ux) / de
+        if t > 0 and -1e-6 <= v <= 1+1e-6: en = min(en, t)
+    return en if en < 1e8 else 8
+c3, s3 = math.cos(R315), math.sin(R315)
+PX = 4.0
+CATI = {'Lymhurst': (62, 118, 56), 'Bridgewatch': (204, 116, 44), 'Martlock': (52, 96, 168), 'Thetford': (118, 70, 158), 'Fort Sterling': (206, 212, 224),
+        'Caerleon': (150, 38, 32), "Arthur's Rest": (206, 160, 44), "Merlyn's Rest": (40, 150, 136), "Morgana's Rest": (130, 24, 40), 'Brecilien': (70, 120, 120)}   # dunya resmi: birim basina piksel
 xs = [v for z in Z for v in z[12][0::2]]; ys = [v for z in Z for v in z[12][1::2]]
 X0, Y0 = min(xs) - 4, min(ys) - 4; DW, DH = int((max(xs) - X0 + 4) * PX), int((max(ys) - Y0 + 4) * PX)
 dunya = Image.new('RGBA', (DW, DH), (0, 0, 0, 0))
 DENIZ = (44, 86, 120)
-M = 384
 for n, (z, c) in enumerate(zip(Z, secili)):
     bio = c.get('file').split('_')[2]
-    rgba, nokta, (cx, cz, yar) = C.ciz(c.get('file'), bio if bio in C.RENK else z[5], n * 17 + 3)
+    sehir = bool(z[9]); M = 1024 if sehir else 512
+    cati = CATI.get(z[0].replace(' Portal', ''), (128, 70, 44) if sehir else (96, 96, 110))
+    mer = C.merkez(c.get('file')) if z[0] in CATI else None
+    rgba, nokta, (cx, cz, yar) = C.ciz(c.get('file'), bio if bio in C.RENK else z[5], n * 17 + 3, N=1024 if sehir else 512, sehir=cati, mer=mer)
     al = rgba.getchannel('A'); kiyi = 1 if sum(1 for v in al.getdata() if v < 128) > al.size[0] * al.size[1] * .04 else 0
     R = statistics.mean(math.hypot(z[12][i] - z[1], z[12][i + 1] - z[2]) for i in range(0, len(z[12]), 2))
     Rm = max(math.hypot(z[12][i] - z[1], z[12][i + 1] - z[2]) for i in range(0, len(z[12]), 2))
     s = max(R * 1.08, Rm * 1.02) / yar
+    if mer: s = max(s, R * .92 / mer[2])
     yarim = yar * math.sqrt(2) * s
     don = C.dondur(rgba, M)
     don.save(f'{KOK}/bolge/{n}.webp', 'WEBP', quality=72, method=6)
     def yer(x, zz):
         dx, dz = (x - cx) * s, (zz - cz) * s
         wx, wy = dx * c3 - dz * s3, dx * s3 + dz * c3
-        return [round(z[1] + wx, 2), round(z[2] - wy, 2)]
+        X, Y = z[1] + wx, z[2] - wy; r = math.hypot(wx, wy)
+        if r > 1e-6:
+            sinir = isin(z[12], z[1], z[2], wx / r, -wy / r) * .94
+            if r > sinir: X, Y = z[1] + wx / r * sinir, z[2] - wy / r * sinir
+        return [round(X, 2), round(Y, 2)]
     oz = []
     for e in c.iter('exit'):
         tt, hd, p = e.get('targettype'), e.get('targetid', ''), e.get('pos')
@@ -61,6 +80,7 @@ for n, (z, c) in enumerate(zip(Z, secili)):
     ImageDraw.Draw(mask).polygon([((z[12][i] - X0) * PX - ox, (z[12][i + 1] - Y0) * PX - oy) for i in range(0, len(z[12]), 2)], fill=255)
     dunya.paste(taban, (ox, oy), mask)
     if n % 40 == 0: print(n, flush=True)
+    if sehir: print(z[0], round(s, 4), mer and round(mer[2]), flush=True)
 dunya.save(f'{KOK}/dunya.webp', 'WEBP', quality=78, method=6)
 D['d'] = [round(X0, 2), round(Y0, 2), PX, DW, DH]
 open(f'{KOK}/harita.js', 'w').write(bas + 'window.HR=' + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + ';\n')

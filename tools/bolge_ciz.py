@@ -9,6 +9,7 @@ def boyut(n):
 def tur(n):
     if n.startswith(('XMAS', 'EASTER', 'HALLOWEEN', 'ANNIVERSARY', 'SPAWNPOINT', 'LOCATIONMARKER', 'INVISIBLE', 'REALESTATE', 'FWARFARE_FORTRESS_POINTLIGHT')): return None
     if 'SEALEVEL' in n: return 'deniz'
+    if 'FILL_ROCK' in n or 'NOCOL' in n and 'WATER' in n: return None
     if 'FISHINGZONE_FRESHWATER_BASE' in n or ('WATER' in n and 'FORD' not in n and 'VEG_WATER' not in n and 'TREE' not in n) or ('RIVER' in n and 'GROUND' not in n): return 'su'
     if 'FORD' in n: return 'sig'
     if 'NODE' in n: return 'nokta'
@@ -41,10 +42,19 @@ def gur(n, olc, tohum):
 def bulanik(a, r):
     im = Image.fromarray(np.clip(a * 255, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r))
     return np.asarray(im, float) / 255
-def ciz(dosya, bio, tohum):
+def merkez(dosya):
+    """sehirlerde yapilarin (sur, ev arsasi) ortasi ve yaricapi"""
+    tl = B.bolge(dosya)[0]
+    p = [(x, z) for n, x, z, b, ry in tl if n == 'REALESTATE' or 'CASTLE_WALL' in n or 'CITYWALL' in n or 'CITY_WALL' in n]
+    if len(p) < 10: return None
+    cx = sum(a for a, b in p) / len(p); cz = sum(b for a, b in p) / len(p)
+    r = sorted(math.hypot(a - cx, b - cz) for a, b in p)
+    return cx, cz, r[int(len(r) * .85)]
+def ciz(dosya, bio, tohum, N=N, sehir=None, mer=None):
     tl, yollar, (mn, mx) = B.bolge(dosya)
     cx, cz = (mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2
     yar = max(mx[0] - mn[0], mx[1] - mn[1]) / 2 * 1.02
+    if mer: yar += max(abs(mer[0] - cx), abs(mer[1] - cz)); cx, cz = mer[0], mer[1]
     res = 2 * yar / N
     P = lambda x, z: ((x - cx + yar) / res, (cz + yar - z) / res)
     mask = {k: Image.new('L', (N, N), 0) for k in ('hep', 'zemin', 'alt', 'ust', 'su', 'deniz', 'sig', 'duvar', 'yol', 'agac', 'yapi', 'ot', 'kaya')}
@@ -123,18 +133,19 @@ def ciz(dosya, bio, tohum):
     uygun = kara * (1 - su) * (1 - np.clip(yol * 3, 0, 1)) * (1 - np.clip(kay * 1.5, 0, 1)) * (1 - yap)
     yog = np.clip(YOG.get(bio, .2) * (.55 + g2 * .9) * (1 - alt * .35) + bulanik(M['agac'], 3) * 1.5, 0, 1) * uygun
     pil = Image.fromarray(img.astype(np.uint8)); d = ImageDraw.Draw(pil, 'RGBA')
-    adet = int(N * N / 22)
+    adet = int(N * N / 22 * (384 / N) ** 2 * (1 if sehir is None else .6))
     xs, ys = rng.integers(0, N, adet), rng.integers(0, N, adet)
     sec = rng.random(adet) < yog[ys, xs]
     xs, ys = xs[sec], ys[sec]; o = np.argsort(ys); xs, ys = xs[o], ys[o]
     ak, aa = R[3], R[4]
     for x, y in zip(xs, ys):
-        r = rng.uniform(1.6, 3.2) * (1.25 if bio == 'FR' else 1)
-        d.ellipse([x - r + 1, y - r + 1.6, x + r + 1, y + r + 1.6], fill=(16, 22, 10, 110))
+        r = rng.uniform(1.6, 3.2) * (1.25 if bio == 'FR' else 1) * N / 384
+        d.ellipse([x - r + r * .35, y - r + r * .5, x + r + r * .35, y + r + r * .5], fill=(16, 22, 10, 110))
         t = rng.uniform(.85, 1.15); c = tuple(int(v * t) for v in ak)
         d.ellipse([x - r, y - r, x + r, y + r], fill=c + (255,))
         rr = r * .55; c2 = tuple(int(v * t) for v in aa)
         d.ellipse([x - r * .55 - rr * .3, y - r * .55 - rr * .3, x - r * .55 + rr * 1.2, y - r * .55 + rr * 1.2], fill=c2 + (210,))
+    if sehir: sehir_ciz(pil, tl, P, res, sehir, tohum)
     a = (bulanik(kara, 1) * 255).astype(np.uint8)
     rgba = Image.merge('RGBA', (*pil.split(), Image.fromarray(a)))
     return rgba, nokta, (cx, cz, yar)
@@ -148,3 +159,68 @@ def dondur(rgba, M):
     d_ = -s45 * k; e = c45 * k; f0 = n / 2 - (d_ + e) * M / 2
     # kolon = n/2 + c45*u + s45*v ; satir = n/2 - (s45*u - c45*v)
     return rgba.transform((M, M), Image.AFFINE, (c45 * k, s45 * k, n / 2 - (c45 + s45) * k * M / 2, -s45 * k, c45 * k, n / 2 - (-s45 + c45) * k * M / 2), Image.BICUBIC)
+
+# ---- sehirler: oyunun sehir yerlesiminden (sur, kule, ev arsasi, sokak) kendi cizimimiz ----
+def _dortgen(P, x, z, L, W, ry):
+    a = math.radians(ry); ux, uz = math.cos(a), -math.sin(a); vx, vz = -uz, ux
+    return [P(x + ux * L / 2 * i + vx * W / 2 * j, z + uz * L / 2 * i + vz * W / 2 * j) for i, j in ((1, 1), (1, -1), (-1, -1), (-1, 1))]
+def _ton(c, f): return tuple(max(0, min(255, int(v * f))) for v in c)
+def sehir_ciz(pil, tl, P, res, cati, tohum):
+    rng = np.random.default_rng(tohum)
+    d = ImageDraw.Draw(pil, 'RGBA'); px = 1 / res
+    sok = lambda n: any(k in n for k in ('ROAD_CITY', 'STREET', 'BOARDWALK', 'CASTLE_GROUND', 'BUILD_GROUND', 'BUILD_PATCH', 'WALKWAY', 'CENTER_CITY'))
+    duv = lambda n: any(k in n for k in ('CASTLE_WALL', 'CITYWALL', 'CITY_WALL')) and 'RAILING' not in n
+    kor = lambda n: 'RAILING' in n and 'STAIRS' not in n and 'PILLAR' not in n
+    kule = lambda n: 'TOWER' in n or ('CASTLE_CORNER_ROUNDED' in n and 'RAILING' not in n and 'EXTENSION' not in n)
+    # 1) tas doseli sokaklar
+    for n, x, z, b, ry in tl:
+        if sok(n):
+            q = _dortgen(P, x, z, 10.6, 10.6, ry); t = rng.uniform(.92, 1.06)
+            d.polygon(q, fill=_ton((178, 168, 148), t) + (235,))
+    # 2) golgeler (evler ve surler), sonra yapilar
+    evler = [(x, z, ry) for n, x, z, b, ry in tl if n == 'REALESTATE']
+    for x, z, ry in evler:
+        d.polygon([(a + 2.6 * px, b + 3.4 * px) for a, b in _dortgen(P, x, z, 15, 13, ry)], fill=(20, 14, 8, 90))
+    for n, x, z, b, ry in tl:
+        if duv(n): d.polygon([(a + 1.6 * px, b + 2.2 * px) for a, b in _dortgen(P, x, z, 10.8, 3.4, ry)], fill=(20, 14, 8, 80))
+    for x, z, ry in evler:
+        t = rng.uniform(.85, 1.12); c = _ton(cati, t)
+        a = math.radians(ry); ux, uz = math.cos(a), -math.sin(a); vx, vz = -uz, ux
+        L, W = 15, 13
+        h1 = [P(x + ux * L / 2 * i + vx * W / 2 * j, z + uz * L / 2 * i + vz * W / 2 * j) for i, j in ((1, 0), (1, 1), (-1, 1), (-1, 0))]
+        h2 = [P(x + ux * L / 2 * i + vx * W / 2 * j, z + uz * L / 2 * i + vz * W / 2 * j) for i, j in ((1, 0), (1, -1), (-1, -1), (-1, 0))]
+        d.polygon(h1, fill=_ton(c, 1.18) + (255,)); d.polygon(h2, fill=_ton(c, .78) + (255,))
+        d.line([h1[0], h1[3]], fill=_ton(c, .55) + (255,), width=max(1, int(1.1 * px)))
+        d.polygon(_dortgen(P, x, z, L, W, ry), outline=(40, 26, 16, 220))
+        if rng.random() < .5:  # baca
+            cx_, cz_ = x + ux * L * .25 + vx * W * .22, z + uz * L * .25 + vz * W * .22; q = P(cx_, cz_)
+            d.rectangle([q[0] - 1.3 * px, q[1] - 1.3 * px, q[0] + 1.3 * px, q[1] + 1.3 * px], fill=(92, 84, 76, 255))
+    # 3) surlar: acik tas, koyu kenar, mazgallar
+    for n, x, z, b, ry in tl:
+        if duv(n):
+            q = _dortgen(P, x, z, 10.8, 3.4, ry); t = rng.uniform(.94, 1.04)
+            d.polygon(q, fill=_ton((214, 206, 188), t) + (255,), outline=(86, 76, 64, 255))
+            a = math.radians(ry); ux, uz = math.cos(a), -math.sin(a)
+            for k in (-4, -1.3, 1.3, 4):
+                m = P(x + ux * k, z + uz * k); r = .75 * px
+                d.rectangle([m[0] - r, m[1] - r, m[0] + r, m[1] + r], fill=(110, 100, 86, 255))
+    for n, x, z, b, ry in tl:
+        if kor(n): d.polygon(_dortgen(P, x, z, 10.4, 1.3, ry), fill=(150, 140, 124, 230))
+    # 4) kuleler: tas govde + sehir renginde konik cati
+    for n, x, z, b, ry in tl:
+        if kule(n):
+            q = P(x, z); r = (5.2 if 'TOWER' in n else 3.6) * px
+            d.ellipse([q[0] - r + 1.5 * px, q[1] - r + 2 * px, q[0] + r + 1.5 * px, q[1] + r + 2 * px], fill=(20, 14, 8, 90))
+            d.ellipse([q[0] - r, q[1] - r, q[0] + r, q[1] + r], fill=(196, 188, 170, 255), outline=(80, 70, 58, 255))
+            if 'TOWER' in n:
+                rr = r * .78
+                for i in range(6, 0, -1):
+                    f = i / 6; d.ellipse([q[0] - rr * f - .3 * px, q[1] - rr * f - .3 * px, q[0] + rr * f - .3 * px, q[1] + rr * f - .3 * px], fill=_ton(cati, .7 + .55 * (1 - f)) + (255,))
+    # 5) sancaklar ve fenerler
+    for n, x, z, b, ry in tl:
+        q = P(x, z)
+        if 'BANNER' in n:
+            d.rectangle([q[0] - 1.2 * px, q[1] - 2.6 * px, q[0] + 1.2 * px, q[1] + 2.6 * px], fill=_ton(cati, 1.1) + (255,), outline=(40, 26, 16, 255))
+        elif 'LANTERN' in n or 'TORCH' in n or 'CITY_LIGHT' in n:
+            d.ellipse([q[0] - 1.6 * px, q[1] - 1.6 * px, q[0] + 1.6 * px, q[1] + 1.6 * px], fill=(255, 214, 120, 90))
+            d.ellipse([q[0] - .6 * px, q[1] - .6 * px, q[0] + .6 * px, q[1] + .6 * px], fill=(255, 236, 170, 255))
