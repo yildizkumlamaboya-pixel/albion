@@ -1,6 +1,10 @@
 import subprocess,re,time,sys,html
 P='com.yildiz.kervan'; n=0; fails=[]
-def sh(c): return subprocess.run(['adb','shell',c],capture_output=True,text=True).stdout
+def sh(c):
+    # bir adb komutu takilirsa testin tamami donmasin
+    try: return subprocess.run(['adb','shell',c],capture_output=True,text=True,timeout=90).stdout
+    except subprocess.TimeoutExpired:
+        print('ZAMAN ASIMI adb:',c[:60],flush=True); return ''
 def nodes():
     for _ in range(6):
         sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml'); x=sh('cat /sdcard/u.xml')

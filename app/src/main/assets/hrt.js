@@ -117,7 +117,7 @@ function hSehir(c,z,k){const tur=sehirTur(z[0]),r=SRK[z[0]]||SRK[z[0].replace(' 
   if(buyuk||k>=2){c.textAlign='center';c.textBaseline='middle';sehirTabela(c,z[0].replace(' Portal',' Portalı'),z[1],z[2]+(tur==='caer'?4.600:3.900)*s+(buyuk?13:10.500)/Math.max(.8,k)*.85,buyuk,k)}}
 
 /* ================= TUVAL (CANVAS) CIZIMI: akici kaydirma ve yakinlastirma ================= */
-const DEKO={FR:['agac','agac','agac','agac','agac','agac'],SW:['saz','saz','agac','saz','agac'],HL:['tepe','tepe','agac','tepe'],MN:['dag','dag','dag','dag','tepe'],ST:['kum','kum','kum','agac']};
+const DEKO={FR:['agac','agac','agac','agac','agac','agac','agac','agac','agac','agac'],SW:['saz','saz','agac','saz','agac','saz','agac'],HL:['tepe','tepe','agac','tepe','agac','tepe'],MN:['dag','dag','dag','dag','dag','dag','tepe'],ST:['kum','kum','kum','agac','kum']};
 const HC={raf:0,W:0,H:0,dpr:1};
 function hHazir(){if(HC.yol)return;const Z=HZ();
   HC.yol=Z.map(z=>{const p=new Path2D(),q=z[12];p.moveTo(q[0],q[1]);for(let k=2;k<q.length;k+=2)p.lineTo(q[k],q[k+1]);p.closePath();return p});
@@ -132,12 +132,18 @@ function hNadirListe(){if(HM.nk&&HC.nad)return HC.nad;const o=[];HZ().forEach((z
   const l=Object.entries(na).filter(([k])=>!HM.f.k||HM.f.k===k).sort((a,b)=>(b[1].d||b[1].n)-(a[1].d||a[1].n)).slice(0,HM.f.k?1:2);
   for(const[k,v]of l){[Math.min(2,Math.round(v.ne[0]/30)),Math.min(2,Math.round(v.ne[1]/8)),v.ne[2]>=2?1:0].forEach((c,e)=>{for(let i=0;i<c;i++){const a=rnd()*6.283,d=2+rnd()*6.500;o.push([n,z[1]+Math.cos(a)*d,z[2]+Math.sin(a)*d*.85,EFR[e],KYN[k][0][0]])}})}});
   HM.nk=1;return HC.nad=o}
+function doku(c){if(!HC.dk){const n=128,cv=document.createElement('canvas');cv.width=cv.height=n;const x=cv.getContext('2d'),im=x.createImageData(n,n);
+  const r=[];for(let i=0;i<34*34;i++)r.push(Math.random());const v=(a,b)=>r[(a%34)*34+(b%34)];
+  for(let y=0;y<n;y++)for(let X=0;X<n;X++){let t=0,amp=.55,f=1/16;for(let o=0;o<3;o++){const gx=X*f,gy=y*f,ix=Math.floor(gx),iy=Math.floor(gy),fx=gx-ix,fy=gy-iy,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
+    t+=amp*((v(ix,iy)*(1-sx)+v(ix+1,iy)*sx)*(1-sy)+(v(ix,iy+1)*(1-sx)+v(ix+1,iy+1)*sx)*sy);amp*=.5;f*=2}
+    const g=Math.max(0,Math.min(255,t*255*1.150)),p=(y*n+X)*4;im.data[p]=im.data[p+1]=im.data[p+2]=g;im.data[p+3]=255}
+  x.putImageData(im,0,0);HC.dk=cv}const p=c.createPattern(HC.dk,'repeat');if(p.setTransform)p.setTransform(new DOMMatrix().scale(.35));return p}
 function hIste(){if(!HC.raf)HC.raf=requestAnimationFrame(()=>{HC.raf=0;hCiz()})}
 function hSigdir(){const s=HC.sin;return{cx:(s[0]+s[2])/2,cy:(s[1]+s[3])/2,k:Math.min(HC.W/(s[2]-s[0]),HC.H/(s[3]-s[1]))}}
-function hBaslat(){const cv=$('#hcv');if(!cv)return;hHazir();HC.cv=cv;HC.ctx=cv.getContext('2d');HC.dpr=Math.min(2,window.devicePixelRatio||1);
+function hBaslat(yalnizBoyut){const cv=$('#hcv');if(!cv)return;hHazir();HC.cv=cv;HC.ctx=cv.getContext('2d');HC.dpr=Math.min(2,window.devicePixelRatio||1);
   const r=cv.getBoundingClientRect();HC.W=r.width;HC.H=r.height;cv.width=Math.round(r.width*HC.dpr);cv.height=Math.round(r.height*HC.dpr);
   HC.k0=hSigdir().k;if(!HM.v)HM.v=hSigdir();
-  HC.surum=(HC.surum||0)+1;const Z=HZ(),f=HM.f;HC.uy=Z.map(hzUy);HC.ust5=f.k?Z.map((z,n)=>[n,HC.uy[n]?(f.t?hzKay(z,f.k,f.t)*kFiy(f.k,f.t):hzDeger(z,f.k)):0]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]):[];hCiz()}
+  if(!yalnizBoyut||!HC.surum)HC.surum=(HC.surum||0)+1;const Z=HZ(),f=HM.f;HC.uy=Z.map(hzUy);HC.ust5=f.k?Z.map((z,n)=>[n,HC.uy[n]?(f.t?hzKay(z,f.k,f.t)*kFiy(f.k,f.t):hzDeger(z,f.k)):0]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]):[];hCiz()}
 function hYak(s,sx,sy){const v=HM.v;if(!v)return;if(sx==null){sx=HC.W/2;sy=HC.H/2}const wx=v.cx+(sx-HC.W/2)/v.k,wy=v.cy+(sy-HC.H/2)/v.k,k=Math.max(HC.k0*.8,Math.min(14,v.k*s));
   v.cx=wx-(sx-HC.W/2)/k;v.cy=wy-(sy-HC.H/2)/k;v.k=k;hIste()}
 const GLIF={
@@ -154,19 +160,37 @@ function hDeniz(c){const{W,H,dpr}=HC;c.setTransform(dpr,0,0,dpr,0,0);if(!HC.dz||
 function hOnbellek(k){const s=HC.sin,dpr=HC.dpr,w=Math.ceil((s[2]-s[0])*k*dpr),h=Math.ceil((s[3]-s[1])*k*dpr);if(w*h>6e6||w>3000||h>3000)return null;
   if(HC.on&&Math.abs(HC.on.k/k-1)<.001&&HC.on.surum===HC.surum)return HC.on;const cv=HC.on&&HC.on.cv.width===w&&HC.on.cv.height===h?HC.on.cv:document.createElement('canvas');cv.width=w;cv.height=h;
   const c=cv.getContext('2d');c.clearRect(0,0,w,h);hDunya(c,k,dpr*k,0,0,-s[0]*k*dpr,-s[1]*k*dpr,s[0],s[2],s[1],s[3]);return HC.on={cv,k,surum:HC.surum}}
+/* yakin gorunum: harita 256 piksellik karolara bir kez cizilip saklanir; kaydirirken sadece karolar kopyalanir */
+const KARO=new Map();
+function hKarolar(c,k){const v=HM.v,{W,H,dpr}=HC,kq=Math.pow(2,Math.round(Math.log2(k)*2)/2),T=256,tw=T/(kq*dpr);
+  const x0=v.cx-W/2/k,x1=v.cx+W/2/k,y0=v.cy-H/2/k,y1=v.cy+H/2/k,i0=Math.floor(x0/tw),i1=Math.floor(x1/tw),j0=Math.floor(y0/tw),j1=Math.floor(y1/tw);
+  c.setTransform(dpr*k,0,0,dpr*k,dpr*(W/2-v.cx*k),dpr*(H/2-v.cy*k));let butce=HC.etkin?2:6,eksik=0;
+  const sira=[];for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)sira.push([i,j]);const mx=(i0+i1)/2,my=(j0+j1)/2;sira.sort((a,b)=>Math.hypot(a[0]-mx,a[1]-my)-Math.hypot(b[0]-mx,b[1]-my));
+  for(const[i,j]of sira){const key=kq+'|'+i+'|'+j+'|'+HC.surum;let t=KARO.get(key);
+    if(!t){if(butce<=0){eksik=1;continue}butce--;
+      t=document.createElement('canvas');t.width=t.height=T;const x=t.getContext('2d');hDunya(x,kq,dpr*kq,0,0,-i*T,-j*T,i*tw,(i+1)*tw,j*tw,(j+1)*tw);KARO.set(key,t);
+      if(KARO.size>90)KARO.delete(KARO.keys().next().value)}else{KARO.delete(key);KARO.set(key,t)}
+    c.drawImage(t,i*tw,j*tw,tw*1.004,tw*1.004)}
+  if(eksik)hIste()}
 function hCiz(){const c=HC.ctx,v=HM.v;if(!c||!v||!HC.cv.isConnected)return;const{W,H,dpr}=HC,k=v.k;hDeniz(c);
   const s=HC.sin;let on=HC.etkin&&HC.on&&HC.on.surum===HC.surum?HC.on:hOnbellek(k);
   if(on){const o=on.k;c.setTransform(dpr*k/o,0,0,dpr*k/o,dpr*(W/2-v.cx*k),dpr*(H/2-v.cy*k));c.imageSmoothingEnabled=true;c.drawImage(on.cv,s[0]*o*dpr/dpr,s[1]*o*dpr/dpr,on.cv.width/dpr,on.cv.height/dpr)}
-  else hDunya(c,k,dpr*k,0,0,dpr*(W/2-v.cx*k),dpr*(H/2-v.cy*k),v.cx-W/2/k,v.cx+W/2/k,v.cy-H/2/k,v.cy+H/2/k);
+  else hKarolar(c,k);
   c.setTransform(dpr*k,0,0,dpr*k,dpr*(W/2-v.cx*k),dpr*(H/2-v.cy*k));const sec=HM.sec;if(sec>=0&&HC.yol[sec]){c.lineJoin='round';c.strokeStyle='#ffe27a';c.lineWidth=Math.max(1.200,3.600/k);c.stroke(HC.yol[sec])}
+  c.setTransform(dpr,0,0,dpr,0,0);if(!HC.vn||HC.vn.W!==W||HC.vn.H!==H){const g=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.42,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(30,18,8,.45)');HC.vn={g,W,H}}c.fillStyle=HC.vn.g;c.fillRect(0,0,W,H);
   hPusula(c)}
 function hDunya(c,k,a,b,cc,e,f,X0,X1,Y0,Y1){const Z=HZ();c.setTransform(a,b,cc,a,e,f);
   const x0=X0-12,x1=X1+12,y0=Y0-12,y1=Y1+12,gor=[];
   for(let n=0;n<Z.length;n++){const b=HC.kut[n];if(b[2]>=x0&&b[0]<=x1&&b[3]>=y0&&b[1]<=y1)gor.push(n)}
   const uy=HC.uy;
-  c.lineJoin='round';c.strokeStyle='rgba(143,195,198,.45)';c.lineWidth=5;for(const n of gor)c.stroke(HC.yol[n]);
+  c.lineJoin='round';c.strokeStyle='rgba(118,176,186,.35)';c.lineWidth=9;for(const n of gor)c.stroke(HC.yol[n]);
+  c.strokeStyle='rgba(158,208,208,.55)';c.lineWidth=4.500;for(const n of gor)c.stroke(HC.yol[n]);
+  c.strokeStyle='rgba(240,248,240,.55)';c.lineWidth=1.600;for(const n of gor)c.stroke(HC.yol[n]);
+  for(const n of gor){c.fillStyle=ARZ[Z[n][5]]||'#7a7a5a';c.lineWidth=1.200;c.strokeStyle=c.fillStyle;c.stroke(HC.yol[n])}
   for(const n of gor){c.fillStyle=ARZ[Z[n][5]]||'#7a7a5a';c.fill(HC.yol[n])}
   c.globalAlpha=.2;for(const n of gor){c.fillStyle=RK[Z[n][3]][2];c.fill(HC.yol[n])}c.globalAlpha=1;
+  c.save();c.globalCompositeOperation='overlay';c.globalAlpha=.42;c.fillStyle=doku(c);for(const n of gor)c.fill(HC.yol[n]);c.restore();
+  for(const n of gor){const b=HC.kut[n],g=c.createLinearGradient(b[0],b[1],b[2],b[3]);g.addColorStop(0,'rgba(255,244,214,.16)');g.addColorStop(.55,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(20,12,4,.2)');c.fillStyle=g;c.fill(HC.yol[n])}
   if(k>=1.100){const ust=new Set(gor);for(const d of HC.deko)if(ust.has(d[0])&&d[2]>x0&&d[2]<x1&&d[3]>y0&&d[3]<y1)GLIF[d[1]](c,d[2],d[3],d[4])}
   c.lineWidth=.9;for(const n of gor){c.strokeStyle=RK[Z[n][3]][2];c.stroke(HC.yol[n])}
   c.fillStyle='rgba(18,12,7,.62)';for(const n of gor)if(!uy[n])c.fill(HC.yol[n]);
@@ -221,7 +245,7 @@ window.hEkran=n=>{const z=HZ()[n],v=HM.v,r=HC.cv.getBoundingClientRect();return[
     if(!P.size&&!oynadi&&HC.cv){const[x,y]=yerel(e),n=hBolgeBul(x,y);if(n>=0){HM.sec=n;hIste();const b=$('#hbil');if(b){b.innerHTML=hBilgi();if(b.getBoundingClientRect().top>innerHeight-120)b.scrollIntoView({block:'nearest',behavior:'smooth'})}}}};
   document.addEventListener('pointerup',bit);document.addEventListener('pointercancel',e=>{P.delete(e.pointerId);bas=null});
   document.addEventListener('wheel',e=>{if(e.target.id!=='hcv')return;e.preventDefault();const[x,y]=yerel(e);hYak(e.deltaY>0?1/1.150:1.150,x,y)},{passive:false});
-  window.addEventListener('resize',()=>{if($('#hcv'))hBaslat()})})();
+  window.addEventListener('resize',()=>{if($('#hcv'))hBaslat(1)})})();
 
 /* ================= EFSUNLU KAYNAK AVI: en iyi bolgeleri daralt ================= */
 HM.av=HM.av||{k:'d',t:5,e:0,r:'msky'};

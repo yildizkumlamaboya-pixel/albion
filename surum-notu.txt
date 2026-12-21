@@ -1,1 +1,1 @@
-Yeni: Efsunlu kaynak avı. Kaynak, kademe, efsun ve göze aldığın riski seç; efsunlu kaynağı en kolay bulacağın bölgeler ihtimal ve değerle sıralanır, en yakın şehir yazar ve haritada parlar.
+Yeni: Efsunlu kaynak avı (kaynak, kademe, efsun ve riske göre en iyi bölgeler). Harita daha gerçekçi: boyalı arazi dokusu, ışık-gölge, kıyıda sığ su ve köpük, sık orman ve dağ silsileleri; yakın görünüm karolarla akıcı.
