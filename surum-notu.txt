@@ -1,1 +1,1 @@
-Haritada yakınlaşınca her bölgede hangi kaynağın hangi kademede çıktığı oyundaki simgeleriyle görünür (köyler dahil); çevresindeki renkli halka efsunlu çıkabileceğini gösterir. Yakınlaşınca yazılar ve işaretler artık büyümüyor.
+Yeni: Efsunlu kaynak avı. Kaynak, kademe, efsun ve göze aldığın riski seç; efsunlu kaynağı en kolay bulacağın bölgeler ihtimal ve değerle sıralanır, en yakın şehir yazar ve haritada parlar.

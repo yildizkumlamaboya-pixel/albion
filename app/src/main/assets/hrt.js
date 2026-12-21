@@ -13,7 +13,7 @@ const hzKay=(z,k,t)=>{const l=z[10][k];if(!l)return 0;return t?l.filter(x=>x[0]=
 const kFiy=(k,t)=>{const b=S.cities.map(c=>pr(`T${t}_${KYN[k][1]}`,c,1).s).filter(Boolean);return b.length?b.reduce((a,x)=>a+x,0)/b.length:0};
 /* bolgedeki kaynagin tahmini degeri: kaynak noktasi sayisi x ortalama fiyat */
 const hzDeger=(z,k)=>(z[10][k]||[]).reduce((a,[t,n])=>a+n*kFiy(k,t),0);
-function hzUy(z){const f=HM.f;if(f.z==='solo'&&!z[8].length)return false;if(f.z==='rast'&&!soloIcerik(z).some(x=>x[2]))return false;if(f.z==='nadir'&&!nadirTop().has(HZ().indexOf(z)))return false;if(f.d&&z[6]!==f.d)return false;
+function hzUy(z){const f=HM.f;if(f.z==='solo'&&!z[8].length)return false;if(f.z==='rast'&&!soloIcerik(z).some(x=>x[2]))return false;if(f.z==='nadir'&&!nadirTop().has(HZ().indexOf(z)))return false;if(f.z==='av'&&!(HM.avSet&&HM.avSet.has(HZ().indexOf(z))))return false;if(f.d&&z[6]!==f.d)return false;
   if(f.k&&!hzKay(z,f.k,f.t))return false;if(!f.k&&f.t&&z[4]!==f.t)return false;return true}
 const altiGen=(x,y,r)=>[0,1,2,3,4,5].map(k=>{const a=Math.PI/180*(60*k+30);return(x+r*Math.cos(a)).toFixed(1)+','+(y+r*Math.sin(a)).toFixed(1)}).join(' ');
 const EFR=['#3fae49','#3d7fd6','#a04fd0'];
@@ -48,11 +48,11 @@ V.harita=()=>{setTimeout(hBaslat,0);if(!HM.fiy&&!HM.yuk){HM.yuk=1;prices(Object.
   const f=HM.f,se=(k,ops,v)=>`<select class="bs${v!==''&&v!==0?' dolu':''}" data-hsel="${k}">${ops.map(([x,l])=>`<option value="${x}" ${String(x)===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
   const n=HZ().filter(hzUy).length;
   return pap('Albion haritası',`<div class="bfilt">${se('k',[['','Bütün kaynaklar'],...Object.entries(KYN).map(([k,v])=>[k,v[0]])],f.k)}${se('t',[[0,'Bütün kademeler'],...[2,3,4,5,6,7,8].map(t=>[t,'Kademe '+t])],f.t)}
-    ${se('d',[['','Bütün düşmanlar'],...Object.entries(DUS)],f.d)}${se('z',[['','Bütün bölgeler'],['rast','Rastgele solo zindan çıkan'],['nadir','Nadir kaynağı en değerli 25'],['solo','Sabit solo zindanlı']],f.z)}</div>
+    ${se('d',[['','Bütün düşmanlar'],...Object.entries(DUS)],f.d)}${se('z',[['','Bütün bölgeler'],['rast','Rastgele solo zindan çıkan'],['nadir','Nadir kaynağı en değerli 25'],['av','Efsunlu kaynak avı sonuçları'],['solo','Sabit solo zindanlı']],f.z)}</div>
     <div class="hcer"><div class="hkut" id="hkut"><canvas id="hcv"></canvas></div><div class="hbtn"><button ${A('hzoom',{v:1})} aria-label="Yakınlaştır">+</button><button ${A('hzoom',{v:-1})} aria-label="Uzaklaştır">−</button><button ${A('hsifir')} aria-label="Haritayı sıfırla">⟲</button></div></div>
     <div class="hlej">${Object.values(RK).map(r=>`<span><i style="background:${r[2]}"></i>${r[0]}</span>`).join('')}<span><i class="z">Z</i>Solo zindan</span><span><i class="gem" style="background:${EFR[0]}"></i><i class="gem" style="background:${EFR[1]}"></i><i class="gem" style="background:${EFR[2]}"></i>Nadir kaynak .1/.2/.3</span>${f.k?'<span><b class="yldz">★</b>En kazançlı 5</span>':''}</div>
     <p class="ag c">${n} bölge${f.k||f.t||f.d||f.z?' seçimine uyuyor':''} · sürükle, iki parmakla yakınlaştır, bölgeye dokun. Nadir kaynak taşları yakınlaşınca görünür.</p>`)
-  +pap('Gerçek görünümlü haritalar',`<p class="mut">Topluluk sitelerindeki haritalar uygulamanın içinde açılır; Kapat ile buraya dönersin.</p><div class="row mt"><button class="b2" ${A('hsite',{v:'https://www.albionfreemarket.com/albion-map'})}>Albion Free Market</button><button class="b2" ${A('hsite',{v:'https://guildorder.com/maps'})}>GuildOrder</button></div><p class="ag mt">Bu siteler Kervan'a ait değildir; Sandbox Interactive ile de bağlantıları yoktur.</p>`)
+  +vAv()+pap('Gerçek görünümlü haritalar',`<p class="mut">Topluluk sitelerindeki haritalar uygulamanın içinde açılır; Kapat ile buraya dönersin.</p><div class="row mt"><button class="b2" ${A('hsite',{v:'https://www.albionfreemarket.com/albion-map'})}>Albion Free Market</button><button class="b2" ${A('hsite',{v:'https://guildorder.com/maps'})}>GuildOrder</button></div><p class="ag mt">Bu siteler Kervan'a ait değildir; Sandbox Interactive ile de bağlantıları yoktur.</p>`)
   +pap('Bölge',`<div id="hbil">${hBilgi()}</div>`)+pap('Ne toplasam kazanırım?',hKazanc())
   +pap('Solo zindanlar hakkında',`<p>Yeri değişmeyen solo zindanlar yalnızca mavi bölgelerde, yeni başlayanlar için 5 Sapkın (Heretic) zindanıdır; haritada <b>Z</b> ile işaretli.</p>${(()=>{const sat=[['R',3,'m'],['R',4,'m'],['R',5,'s'],['R',6,'k'],['R',7,'k'],['O',5,'y'],['O',6,'y'],['O',7,'y'],['O',8,'y']].map(([k,t,r])=>{const z=[0,0,0,0,0,0,0,0,0,0,0,0,[],k];z[4]=t;z[3]=r;const so=soloIcerik(z),d=so.find(x=>x[2]);return d?`<tr><td><span class="hetk" style="background:${RK[r][2]}">${RK[r][0]}</span> T${t}</td><td><b>%${d[1]}</b> T${t} solo zindan</td></tr>`:''}).join('');return`<h3>Rastgele solo zindanlar hangi kademede?</h3><table>${sat}</table><p class="ag">Her kademedeki bölgelerde o kademenin solo zindanı rastgele çıkar. Yüzde: çıkan solo girişlerin ne kadarının zindan olduğu (gerisi Sis ve bozulmuş zindan).</p>`})()}<p class="mt">Ödülü yüksek solo zindanlar oyunda <b>rastgele</b> çıkar ve bir süre sonra kaybolur; oyunun açık verisinde yerleri yoktur. Bölgenin kademesi ve rengi, orada çıkacak zindanın ödülünü belirler: kırmızı ve siyah, yüksek kademeli bölgelerde daha değerli sandıklar çıkar.</p>`)};
 Object.assign(ACT,{hsite:d=>{if(N&&N.browse){if(!N.browse(d.v))toast('Bu site açılamadı')}else window.open(d.v,'_blank')},hzoom:d=>{hYak(+d.v>0?1.430:1/1.430)},hsifir:()=>{HM.v=null;hBaslat()},
@@ -222,3 +222,30 @@ window.hEkran=n=>{const z=HZ()[n],v=HM.v,r=HC.cv.getBoundingClientRect();return[
   document.addEventListener('pointerup',bit);document.addEventListener('pointercancel',e=>{P.delete(e.pointerId);bas=null});
   document.addEventListener('wheel',e=>{if(e.target.id!=='hcv')return;e.preventDefault();const[x,y]=yerel(e);hYak(e.deltaY>0?1/1.150:1.150,x,y)},{passive:false});
   window.addEventListener('resize',()=>{if($('#hcv'))hBaslat()})})();
+
+/* ================= EFSUNLU KAYNAK AVI: en iyi bolgeleri daralt ================= */
+HM.av=HM.av||{k:'d',t:5,e:0,r:'msky'};
+/* bolgeden en yakin pazar sehrine kac bolge gecilir (yollar uzerinden) */
+let KOM=null;
+function enYakinSehir(n){const Z=HZ();if(!KOM){KOM=Z.map(()=>[]);for(const[a,b]of HL_()){KOM[a].push(b);KOM[b].push(a)}}
+  const pazar=i=>Z[i][9]&&!/Cross$|Portal$/.test(Z[i][0]);if(pazar(n))return[Z[n][0],0];const g=new Map([[n,0]]),q=[n];
+  while(q.length){const a=q.shift();for(const b of KOM[a])if(!g.has(b)){g.set(b,g.get(a)+1);if(pazar(b))return[Z[b][0],g.get(b)];q.push(b)}}return['',0]}
+function avSirala(){const v=HM.av,Z=HZ(),o=[];
+  Z.forEach((z,n)=>{if(!v.r.includes(z[3]))return;const a=hzKay(z,v.k,v.t);if(!a)return;const p=nOran(z,v.t),sev=v.e?[v.e]:[1,2,3];
+    let sans=0,deger=0;for(const e of sev){sans+=p[e-1];deger+=a*p[e-1]/100*eFiy(v.k,v.t,e)}if(!sans)return;o.push({n,a,sans,deger,puan:deger||a*sans})});
+  o.sort((x,y)=>y.puan-x.puan);return o.slice(0,12)}
+function vAv(){const v=HM.av,se=(k,ops,val)=>`<select class="bs dolu" data-avsel="${k}">${ops.map(([x,l])=>`<option value="${x}" ${String(x)===String(val)?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  const l=avSirala(),en=Math.max(1,...l.map(x=>x.a)),kar=v.r;
+  return pap('Efsunlu kaynak avı',`<p class="mut">Efsunlu kaynağı en kolay bulacağın bölgeler. Sıralama: bölgedeki kaynak miktarı × efsunlu çıkma ihtimali × pazar fiyatı.</p>
+  <div class="bfilt">${se('k',Object.entries(KYN).map(([k,x])=>[k,x[0]]),v.k)}${se('t',[4,5,6,7,8].map(t=>[t,'Kademe '+t]),v.t)}${se('e',[[0,'Her efsun (.1–.3)'],[1,'Sadece .1'],[2,'Sadece .2'],[3,'Sadece .3']],v.e)}
+   <div class="avr">${Object.entries(RK).map(([r,x])=>`<button class="${kar.includes(r)?'on':''}" style="--r:${x[2]}" ${A('avrisk',{v:r})} aria-pressed="${kar.includes(r)}">${x[0]}</button>`).join('')}</div></div>
+  ${l.length?`<div class="blist">${l.map((x,i)=>{const z=HZ()[x.n],[sh,ad]=enYakinSehir(x.n),bol=x.a/en>.66?'çok bol':x.a/en>.33?'bol':'az';
+    return`<button class="it" ${A('avsec',{v:x.n})}><span class="avno">${i+1}</span><div><div class="nm">${esc(z[0])} <span class="hetk" style="background:${RK[z[3]][2]}">${RK[z[3]][0]}</span></div>
+      <div class="ag">Efsunlu çıkma ihtimali <b>%${n1.format(x.sans)}</b> · kaynak ${bol}${sh?` · ${esc(sh)} ${ad?ad+' bölge ötede':'içinde'}`:''}</div></div><div class="r">${x.deger?`<b class="pos">${K(x.deger)}</b><div class="ag">değer puanı</div>`:''}</div></button>`}).join('')}</div>
+   <button class="b2 mt" style="width:100%" ${A('avharita')}>Bu bölgeleri haritada göster</button>`:`<div class="empty">Bu seçimde efsunlu ${KYN[v.k][0].toLowerCase()} çıkan bölge yok. Kademeyi ya da riski değiştir.</div>`}
+  <p class="ag mt">İhtimaller oyun dosyasından. Kaynağın bölge içindeki tam yeri oyunda her seferinde değişir; bölgeye gidince etrafta parlayan efsunlu kaynak ya da hayvanları ara.</p>`)}
+document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.avsel;if(!k)return;HM.av[k]=k==='k'?e.target.value:+e.target.value;if(HM.f.z==='av')avUygula();else draw()});
+function avUygula(){const l=avSirala();HM.avSet=new Set(l.map(x=>x.n));HM.f={k:HM.av.k,t:HM.av.t,d:'',z:'av'};HM.nk=null;draw()}
+Object.assign(ACT,{avrisk:d=>{const v=HM.av;v.r=v.r.includes(d.v)?v.r.replace(d.v,''):v.r+d.v;if(!v.r)v.r=d.v;if(HM.f.z==='av')avUygula();else draw()},
+  avharita:()=>{avUygula();setTimeout(()=>{const k=$('#hkut');k&&k.scrollIntoView({block:'center'})},50)},
+  avsec:d=>{const n=+d.v,z=HZ()[n];if(HM.f.z!=='av')avUygula();HM.sec=n;if(HM.v){HM.v.cx=z[1];HM.v.cy=z[2];HM.v.k=Math.max(HM.v.k,3.600)}draw();setTimeout(()=>{const k=$('#hkut');k&&k.scrollIntoView({block:'center'})},50)}});

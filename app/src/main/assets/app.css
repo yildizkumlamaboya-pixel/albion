@@ -179,3 +179,6 @@ details.ek{margin:6px 0 4px;border:1px solid var(--line);border-radius:5px;backg
 .nk{display:flex;gap:9px;align-items:center;margin:7px 0}.nk>i{flex:none;width:14px;height:14px;transform:rotate(45deg);border:1.5px solid #fff;box-shadow:0 0 0 1px #3a220f;border-radius:2px}.nk>div{flex:1;min-width:0}
 #hsvg .bolgead text{font:700 13px Baslik,serif;fill:#f3e0b8;opacity:.75;text-anchor:middle;letter-spacing:3px;paint-order:stroke;stroke:#1c3a4c;stroke-width:3;pointer-events:none}#hsvg.yakin .bolgead{display:none}
 #hsvg .pusula{pointer-events:none}#hsvg .pusula text{font:800 6px Baslik;fill:#f3e0b8;text-anchor:middle;paint-order:stroke;stroke:#1c3a4c;stroke-width:1.500}
+.avr{grid-column:1/-1;display:flex;gap:6px}.avr button{flex:1;min-height:42px;border-radius:5px;border:2px solid var(--r);background:#f3e0b8;font-weight:800;color:#3a220f;opacity:.55}
+.avr button.on{background:var(--r);color:#fff;opacity:1;text-shadow:0 1px 1px #000}
+.avno{flex:none;width:30px;height:30px;border-radius:50%;background:#2e1b10;color:#ffe2a0;display:grid;place-items:center;font:800 15px Govde}
