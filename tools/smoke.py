@@ -91,7 +91,7 @@ sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); 
 sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); time.sleep(1); tap('Taşıma'); time.sleep(8); sh('input swipe 540 1800 540 700 300'); time.sleep(2); see(r'(?i)beklenen kâr|kârlı yük çıkmadı',60,'tasima plani'); shot('tasima')
 sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); time.sleep(1); tap('Ucuz alış'); see(r'(?i)bulunanlar \(\d',180,'ucuz alis'); time.sleep(3); sh('input swipe 540 1800 540 500 300'); time.sleep(3); shot('ucuz')
 tap('Harita'); see(r'(?i)albion haritası',20,'harita'); time.sleep(6); shot('harita'); 
-for _k in range(7):
+for _k in range(16):
     if any(re.search(r'(?i)ne toplasam kazanırım|En bol:',t) for t,_b,_c in nodes()): break
     sh('input swipe 12 1900 12 700 400'); time.sleep(2)
 see(r'(?i)ne toplasam kazanırım|En bol:',20,'kazanc listesi'); sh('input swipe 12 1700 12 500 300'); time.sleep(3); shot('harita_kazanc')
