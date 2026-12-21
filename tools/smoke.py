@@ -90,7 +90,7 @@ tap('Harita'); see(r'(?i)albion haritası',20,'harita'); time.sleep(6); shot('ha
 for _y in range(8):
     if 'Albion Free Market' in txt(): break
     sh('input swipe 12 700 12 1500 300'); time.sleep(1)
-tap('Albion Free Market'); time.sleep(8)
+sh('input swipe 12 1500 12 1000 400'); time.sleep(1); tap('Albion Free Market'); time.sleep(8)
 _g='Gozat' in sh('dumpsys activity activities | grep -i -E "topResumedActivity|mResumedActivity"')
 print('TAMAM uygulama ici tarayici' if _g else 'GORUNMEDI uygulama ici tarayici'); fails+= [] if _g else ['uygulama ici tarayici acilmadi']
 yumusak(r'(?i)albion',30,'topluluk haritasi yuklendi'); shot('tarayici'); tap('Kapat'); time.sleep(2); see(r'(?i)gerçek görünümlü',10,'tarayicidan donus')
