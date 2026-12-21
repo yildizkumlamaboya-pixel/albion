@@ -1,1 +1,1 @@
-Harita: yakınlaşınca nadir (efsunlu) kaynaklar renkli taşlarla görünür (.1 yeşil, .2 mavi, .3 mor). Bölge kartında efsun ihtimalleri, yeni filtre: nadir kaynağı en değerli 25 bölge. Pusula ve kıta adları.
+Harita artık takılmadan kayıyor: yeni hızlı çizim, uzaktan bakarken harita tek resim olarak taşınıyor, yakındayken sadece ekrandaki bölgeler çiziliyor.
