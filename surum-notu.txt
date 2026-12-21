@@ -1,1 +1,1 @@
-Harita artık takılmadan kayıyor: yeni hızlı çizim, uzaktan bakarken harita tek resim olarak taşınıyor, yakındayken sadece ekrandaki bölgeler çiziliyor.
+Haritada şehirler yeniden çizildi: kraliyet şehirleri kendi renginde bayraklı kaleler, Caerleon büyük kara kale, Rest kaleleri, taş kemerli portallar ve köyler. Şehir adları tabelalarda.
