@@ -1,0 +1,150 @@
+"""Her bolge icin, oyunun bolge sablon verisinden (zemin, nehir, plato, yol, agac yerleri) kendi boyadigimiz ust-gorunum resmi.
+Oyunun cizimleri kullanilmaz; sadece yerlesim verisi kullanilir. Cikti dunya haritasi yonune (45 derece) cevrilmis RGBA."""
+import re, math, numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+import bolge_veri as B
+N = 384   # yerel boyama cozunurlugu
+def boyut(n):
+    m = re.search(r'(\d+)X(\d+)', n); return (int(m.group(1)), int(m.group(2))) if m else None
+def tur(n):
+    if n.startswith(('XMAS', 'EASTER', 'HALLOWEEN', 'ANNIVERSARY', 'SPAWNPOINT', 'LOCATIONMARKER', 'INVISIBLE', 'REALESTATE', 'FWARFARE_FORTRESS_POINTLIGHT')): return None
+    if 'SEALEVEL' in n: return 'deniz'
+    if 'FISHINGZONE_FRESHWATER_BASE' in n or ('WATER' in n and 'FORD' not in n and 'VEG_WATER' not in n and 'TREE' not in n) or ('RIVER' in n and 'GROUND' not in n): return 'su'
+    if 'FORD' in n: return 'sig'
+    if 'NODE' in n: return 'nokta'
+    if 'ROAD' in n or 'PATH' in n or 'BRIDGE' in n: return 'yol'
+    if 'TREE' in n or 'PINETREES' in n: return 'agac'
+    if 'PLATEAU' in n or 'CLIFF' in n or ('HILL' in n and 'BASE' in n): return 'duvar'
+    if n.startswith('BLOCK_'): return 'blok'
+    if any(k in n for k in ('CASTLE', 'FORT_GROUND_BUILD', 'CITYWALL', 'STOCKADE', 'TOWER', 'HOUSE', 'CITY_', 'CONSTRUCTION', 'RUIN', 'BUILD')): return 'yapi'
+    if n.startswith('_') and '_SUB' in n: return 'alt'
+    if n.startswith('_'): return 'ust'
+    if 'GROUND' in n or 'FILL' in n: return 'zemin'
+    if 'VEG' in n or 'BUSH' in n or 'GRASS' in n or 'MOSS' in n: return 'ot'
+    if 'ROCK' in n or 'STONE' in n: return 'kaya'
+    return None
+RENK = {  # zemin, alt zemin, ust zemin, agac koyu, agac acik, kaya, su
+    'FR': ((86, 112, 56), (70, 94, 46), (98, 126, 62), (34, 58, 28), (92, 132, 62), (112, 104, 90), (52, 92, 112)),
+    'SW': ((88, 102, 66), (70, 84, 56), (100, 112, 72), (40, 56, 38), (88, 108, 66), (100, 98, 86), (52, 86, 88)),
+    'HL': ((134, 146, 84), (114, 128, 72), (150, 158, 94), (48, 76, 40), (104, 140, 72), (138, 132, 116), (56, 98, 124)),
+    'MN': ((132, 126, 110), (108, 102, 90), (150, 146, 132), (42, 66, 46), (86, 116, 80), (118, 112, 100), (60, 96, 124)),
+    'ST': ((190, 166, 106), (168, 144, 90), (204, 182, 120), (84, 96, 48), (132, 142, 72), (160, 140, 104), (64, 108, 128)),
+}
+YOG = {'FR': .78, 'SW': .32, 'HL': .16, 'MN': .22, 'ST': .04}
+def gur(n, olc, tohum):
+    r = np.random.default_rng(tohum); out = np.zeros((n, n))
+    for o in olc:
+        k = max(2, n // o); g = r.random((k + 1, k + 1))
+        im = Image.fromarray((g * 255).astype(np.uint8)).resize((n, n), Image.BICUBIC)
+        out += np.asarray(im, float) / 255 / len(olc)
+    return out
+def bulanik(a, r):
+    im = Image.fromarray(np.clip(a * 255, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r))
+    return np.asarray(im, float) / 255
+def ciz(dosya, bio, tohum):
+    tl, yollar, (mn, mx) = B.bolge(dosya)
+    cx, cz = (mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2
+    yar = max(mx[0] - mn[0], mx[1] - mn[1]) / 2 * 1.02
+    res = 2 * yar / N
+    P = lambda x, z: ((x - cx + yar) / res, (cz + yar - z) / res)
+    mask = {k: Image.new('L', (N, N), 0) for k in ('hep', 'zemin', 'alt', 'ust', 'su', 'deniz', 'sig', 'duvar', 'yol', 'agac', 'yapi', 'ot', 'kaya')}
+    dr = {k: ImageDraw.Draw(v) for k, v in mask.items()}
+    nokta = []
+    for n, x, z, bil, ry in tl:
+        t = tur(n)
+        if t is None: continue
+        if t == 'blok':
+            a, b = P(x, z); dr['hep'].rectangle([a - 6 / res, b - 6 / res, a + 6 / res, b + 6 / res], fill=255); continue
+        if t == 'nokta':
+            m = re.match(r'(WOOD|ROCK|ORE|HIDE|FIBER)_(LOW|MEDIUM|HIGH)_NODE', n)
+            if m: nokta.append((m.group(1), m.group(2), x, z))
+            continue
+        s = boyut(n)
+        if s is None: s = {'su': (10, 10), 'deniz': (30, 30), 'sig': (10, 10), 'duvar': (8, 8), 'yol': (8, 8), 'agac': (7, 7), 'yapi': (10, 10), 'ot': (6, 6), 'kaya': (5, 5)}.get(t, (10, 10))
+        w, h = s
+        if int(round(ry / 90)) % 2: w, h = h, w
+        a, b = P(x, z); hw, hh = w / 2 / res, h / 2 / res
+        if t in ('agac', 'ot', 'kaya'): dr[t].ellipse([a - hw, b - hh, a + hw, b + hh], fill=255)
+        else: dr[t].rectangle([a - hw, b - hh, a + hw, b + hh], fill=255)
+    for p, q in yollar: dr['yol'].line([P(*p), P(*q)], fill=255, width=max(2, int(7 / res)))
+    M = {k: np.asarray(v, float) / 255 for k, v in mask.items()}
+    R = RENK.get(bio, RENK['HL'])
+    kara0 = np.clip(M['zemin'] + M['alt'] + M['ust'] + M['duvar'] + M['yol'] + M['su'] + M['sig'] + M['yapi'] + M['hep'] + M['agac'] + M['ot'], 0, 1)
+    ic = (bulanik(kara0, 9) > .18).astype(float)                 # bolgenin dolu alani (bosluklar doldurulur)
+    deniz = (bulanik(M['deniz'] * (1 - np.clip(M['zemin'] + M['alt'] + M['ust'], 0, 1)), 2.5) > .45).astype(float)
+    # oynanan alanin disi: denize yakinsa deniz, degilse kara (komsu bolgeyle birlesen arazi)
+    deniz = np.clip(deniz + (1 - ic) * (bulanik(deniz, 28) > .03), 0, 1)
+    kara = (bulanik(1 - deniz, 1.5) > .5).astype(float)
+    su = (bulanik(np.clip(M['su'] - M['sig'] * .3, 0, 1), 2.2) > .4).astype(float) * kara
+    sig = np.clip(bulanik(M['sig'], 2), 0, 1) * kara
+    ust, alt = bulanik(M['ust'], 6), bulanik(M['alt'], 6)
+    duvar = bulanik(M['duvar'], 1.2)
+    g1, g2 = gur(N, (6, 18, 60), tohum), gur(N, (40, 120), tohum + 1)
+    # yukseklik: ust zemin yuksek, alt zemin alcak, nehir en alcak; duvarlar kenar
+    yuk = bulanik(np.clip(.45 + ust * .45 - alt * .35 - su * .6 + duvar * .3, 0, 1), 4) + (g1 - .5) * .12
+    gy, gx = np.gradient(yuk)
+    golge = np.clip(1 + (-gx - gy) * 9, .55, 1.45)
+    taban = np.array(R[0], float)
+    img = taban[None, None, :] * np.ones((N, N, 1))
+    img = img * (1 - alt[..., None] * .8) + np.array(R[1])[None, None] * (alt[..., None] * .8)
+    img = img * (1 - ust[..., None] * .5) + np.array(R[2])[None, None] * (ust[..., None] * .5)
+    img *= (.86 + g1 * .28)[..., None]
+    if bio == 'MN':  # karli zirveler
+        kar = np.clip((yuk - .7) * 5 + (g2 - .6) * 1.5, 0, .9) * np.clip(1 - su * 3, 0, 1)
+        img = img * (1 - kar[..., None]) + np.array([232, 232, 226])[None, None] * kar[..., None]
+    img *= golge[..., None]
+    # kayalik ve plato kenarlari: koyu kaya + golge
+    kay = np.clip(duvar * 1.6, 0, 1)
+    img = img * (1 - kay[..., None] * .75) + (np.array(R[5])[None, None] * (.65 + g1[..., None] * .5)) * (kay[..., None] * .75)
+    gol = np.roll(np.roll(kay, 3, 0), 3, 1) * (1 - kay)
+    img *= (1 - gol * .35)[..., None]
+    # ot ve calilik
+    ot = bulanik(M['ot'], 2) * .5
+    img = img * (1 - ot[..., None] * .4) + np.array(R[4])[None, None] * (ot[..., None] * .4)
+    # su: kiyida acik, ortada koyu, kenarda kopuk
+    derin = bulanik(su, 4)
+    sr = np.array(R[6], float)
+    surenk = sr[None, None] * (1.25 - derin[..., None] * .45) * (.92 + g1[..., None] * .16)
+    img = img * (1 - su[..., None]) + surenk * su[..., None]
+    kenar = np.clip(bulanik(su, 1.2) - su, 0, 1) * 2 + np.clip(su - bulanik(su, 1.5), 0, 1) * 1.5
+    img = img * (1 - np.clip(kenar, 0, .6)[..., None]) + np.array([214, 222, 200])[None, None] * np.clip(kenar, 0, .6)[..., None]
+    img = img * (1 - sig[..., None] * .5) + np.array([150, 170, 150])[None, None] * (sig[..., None] * .5)
+    # yollar
+    yol = bulanik(M['yol'], 1.4)
+    yk = np.clip((yol - .25) * 3, 0, 1); yd = np.clip((yol - .08) * 4, 0, 1) - yk
+    img = img * (1 - yd[..., None] * .45) + np.array([70, 52, 30])[None, None] * (yd[..., None] * .45)
+    img = img * (1 - yk[..., None] * .9) + (np.array([206, 182, 128])[None, None] * (.9 + g1[..., None] * .2)) * (yk[..., None] * .9)
+    # yapilar
+    yap = bulanik(M['yapi'], .8)
+    img = img * (1 - yap[..., None] * .85) + (np.array([150, 136, 118])[None, None] * (.8 + g2[..., None] * .4)) * (yap[..., None] * .85)
+    img = np.clip(img, 0, 255)
+    # agaclar: tepe tepe yaprak kumeleri (biyoma gore yogunluk + verideki agac yerleri)
+    rng = np.random.default_rng(tohum + 7)
+    uygun = kara * (1 - su) * (1 - np.clip(yol * 3, 0, 1)) * (1 - np.clip(kay * 1.5, 0, 1)) * (1 - yap)
+    yog = np.clip(YOG.get(bio, .2) * (.55 + g2 * .9) * (1 - alt * .35) + bulanik(M['agac'], 3) * 1.5, 0, 1) * uygun
+    pil = Image.fromarray(img.astype(np.uint8)); d = ImageDraw.Draw(pil, 'RGBA')
+    adet = int(N * N / 22)
+    xs, ys = rng.integers(0, N, adet), rng.integers(0, N, adet)
+    sec = rng.random(adet) < yog[ys, xs]
+    xs, ys = xs[sec], ys[sec]; o = np.argsort(ys); xs, ys = xs[o], ys[o]
+    ak, aa = R[3], R[4]
+    for x, y in zip(xs, ys):
+        r = rng.uniform(1.6, 3.2) * (1.25 if bio == 'FR' else 1)
+        d.ellipse([x - r + 1, y - r + 1.6, x + r + 1, y + r + 1.6], fill=(16, 22, 10, 110))
+        t = rng.uniform(.85, 1.15); c = tuple(int(v * t) for v in ak)
+        d.ellipse([x - r, y - r, x + r, y + r], fill=c + (255,))
+        rr = r * .55; c2 = tuple(int(v * t) for v in aa)
+        d.ellipse([x - r * .55 - rr * .3, y - r * .55 - rr * .3, x - r * .55 + rr * 1.2, y - r * .55 + rr * 1.2], fill=c2 + (210,))
+    a = (bulanik(kara, 1) * 255).astype(np.uint8)
+    rgba = Image.merge('RGBA', (*pil.split(), Image.fromarray(a)))
+    return rgba, nokta, (cx, cz, yar)
+def dondur(rgba, M):
+    """yerel (x saga, z yukari) -> dunya haritasi (45 derece), M x M; cikti yarim genisligi = yar*sqrt2 yerel birim"""
+    n = rgba.size[0]; k = math.sqrt(2) * n / M   # cikti pikselinde yerel piksel
+    c45 = math.cos(math.radians(45)); s45 = math.sin(math.radians(45))
+    # cikti (c,r) -> u=(c-M/2)k, v=(r-M/2)k [yerel piksel, asagi]; dunya wx=u, wy=-v; yerel x=c45*wx - s45*wy, z=s45*wx + c45*wy
+    # kaynak kolon = n/2 + x, satir = n/2 - z
+    a = c45 * k; b = s45 * k; c0 = n / 2 - (a + b) * M / 2
+    d_ = -s45 * k; e = c45 * k; f0 = n / 2 - (d_ + e) * M / 2
+    # kolon = n/2 + c45*u + s45*v ; satir = n/2 - (s45*u - c45*v)
+    return rgba.transform((M, M), Image.AFFINE, (c45 * k, s45 * k, n / 2 - (c45 + s45) * k * M / 2, -s45 * k, c45 * k, n / 2 - (-s45 + c45) * k * M / 2), Image.BICUBIC)

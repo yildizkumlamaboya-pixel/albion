@@ -35,9 +35,9 @@ function hBilgi(){const z=HZ()[HM.sec];if(!z)return'<p class="mut c">Bilgi için
   return`<div class="row"><b class="nm big">${esc(z[0])}</b><span class="hetk" style="background:${r[2]}">${r[0]}</span></div><p class="mut">${r[1]}.</p>
   <div class="stat mt"><div>Kademe<b>${z[4]?'T'+z[4]:'–'}</b></div><div>Arazi<b style="font-size:16px">${BIY[z[5]]||'–'}</b></div><div>Düşman<b style="font-size:15px">${z[6]?DUS[z[6]].split(' (')[0]:'Yok'}</b></div></div>
   ${z[9]?'<p class="mt"><b>Şehir.</b> Pazar, banka ve tezgâhlar burada.</p>':''}
-  ${(()=>{const l=z[16]||[],say={};l.forEach(o=>{if(o[0]!=='g')say[o[0]]=(say[o[0]]||0)+1});const kom=[...new Set(l.filter(o=>o[0]==='g').map(o=>HZ()[o[3]][0]))];
+  ${(()=>{const l=z[16]||[],say={};const nk={};l.forEach(o=>{if(KYN[o[0]]){const q=nk[o[0]]||(nk[o[0]]=[0,0]);q[0]++;if(o[3]>=3)q[1]++}else if(o[0]!=='g')say[o[0]]=(say[o[0]]||0)+1});const kom=[...new Set(l.filter(o=>o[0]==='g').map(o=>HZ()[o[3]][0]))];
     const p=Object.entries(say).map(([t,n])=>ISIM[t]?`<span class="isim"><i style="color:${ISIM[t][1]};background:${ISIM[t][2]}">${ISIM[t][0]}</i>${n>1?n+' ':''}${ISIM[t][3]}</span>`:KYN[t]?`<span class="isim"><i style="background:${KRENK[t]}"></i>${KYN[t][0]} alanı</span>`:'').join('');
-    return (p||kom.length)?`<h3>Bölgenin içinde</h3>${p?`<div class="isiml">${p}</div>`:''}${kom.length?`<p class="mt"><b>${kom.length} kapı:</b> ${kom.map(esc).join(', ')}</p>`:''}<p class="ag">Yerler oyunun kendi bölge verisinden gelir; haritada yakınlaşınca (4x ve üstü) bölgenin içinde gösterilir.</p>`:''})()}
+    return (p||kom.length||Object.keys(nk).length)?`<h3>Bölgenin içinde</h3>${p?`<div class="isiml">${p}</div>`:''}${Object.keys(nk).length?`<p class="mt"><b>Toplama noktaları:</b> ${Object.entries(nk).sort((a,b)=>b[1][0]-a[1][0]).map(([k,q])=>`${KYN[k][0]} ${q[0]}${q[1]?` (${q[1]} yoğun)`:''}`).join(', ')}. Haritada "Toplama noktaları"nı açıp yakınlaş.</p>`:''}${kom.length?`<p class="mt"><b>${kom.length} kapı:</b> ${kom.map(esc).join(', ')}</p>`:''}<p class="ag">Bölge resmi ve yerler oyunun kendi bölge yerleşim verisinden çizildi (nehir, plato, yol, kapı, zindan). Efsunlu kaynağın hangi noktada çıkacağı ise oyunda rastgeledir.</p>`:''})()}
   ${z[8].length?`<div class="note mt"><b>Sabit solo zindan:</b> ${z[8].map(([d,m])=>`Sapkın zindanı ${+d} (${m?'ana giriş':'yan giriş'})`).join(', ')}. Yeni başlayanlar için T3 zindan.</div>`:''}
   ${(()=>{const so=soloIcerik(z);return so.length?`<h3>Burada çıkabilecek solo içerik</h3>${so.map(([a,p,d])=>`<div class="hk"><span style="grid-column:1/3">${d?'<b>'+a+'</b>':a}</span><i style="width:${p}%"></i><b>%${p}</b></div>`).join('')}<p class="ag">Bu bölgede rastgele bir solo giriş çıktığında hangi türden olma ihtimali (oyun dosyasındaki oranlar).</p>`:''})()}
   ${(()=>{const na=nadir(z),l=Object.entries(na).sort((a,b)=>b[1].d-a[1].d);if(!l.length)return'';return`<h3>Nadir (efsunlu) kaynaklar</h3>${l.map(([k,v])=>{const p=nOran(z,v.t);return`<div class="nk"><i style="background:${EFR[Math.max(0,v.e-1)]}"></i><div><b>${KYN[k][0]}</b> <span class="mut">T${v.t}.${v.e}'e kadar</span><div class="ag">T${v.t}'te ${p.map((x,i)=>x?`.${i+1} %${n1.format(x)}`:'').filter(Boolean).join(' · ')}</div></div><b class="r">${v.d?'~'+K(v.d):''}</b></div>`}).join('')}<p class="ag">Yüzde: bu bölgede çıkan bir kaynak noktasının efsunlu olma ihtimali (oyun dosyası). Sağdaki sayı: bölgeleri karşılaştırmak için değer puanı (kaynak miktarı × efsun ihtimali × pazar fiyatı). Yakınlaşınca haritada renkli taşlarla görünür; oyunda tam yerleri her seferinde değişir.</p>`})()}
@@ -53,7 +53,7 @@ V.harita=()=>{setTimeout(hBaslat,0);if(!HM.fiy&&!HM.yuk){HM.yuk=1;prices(Object.
   return pap('Albion haritası',`<div class="bfilt">${se('k',[['','Bütün kaynaklar'],...Object.entries(KYN).map(([k,v])=>[k,v[0]])],f.k)}${se('t',[[0,'Bütün kademeler'],...[2,3,4,5,6,7,8].map(t=>[t,'Kademe '+t])],f.t)}
     ${se('d',[['','Bütün düşmanlar'],...Object.entries(DUS)],f.d)}${se('z',[['','Bütün bölgeler'],['rast','Rastgele solo zindan çıkan'],['nadir','Nadir kaynağı en değerli 25'],['av','Efsunlu kaynak avı sonuçları'],['solo','Sabit solo zindanlı']],f.z)}</div>
     <div class="hcer"><div class="hkut" id="hkut"><canvas id="hcv"></canvas></div><div class="hbtn"><button ${A('hzoom',{v:1})} aria-label="Yakınlaştır">+</button><button ${A('hzoom',{v:-1})} aria-label="Uzaklaştır">−</button><button ${A('hsifir')} aria-label="Haritayı sıfırla">⟲</button></div></div>
-    <div class="hkat"><span>Göster:</span>${[['ad','İsimler'],['k','Kademe'],['i','Bölge içi'],['r','Kaynaklar'],['n','Nadir taşlar'],['y','Yollar']].map(([k,l])=>`<button class="${HM.kat[k]?'on':''}" ${A('hkat',{v:k})} aria-pressed="${!!HM.kat[k]}">${l}</button>`).join('')}</div><div class="hlej">${Object.values(RK).map(r=>`<span><i style="background:${r[2]}"></i>${r[0]}</span>`).join('')}<span><i class="z">Z</i>Solo zindan</span><span><i class="gem" style="background:${EFR[0]}"></i><i class="gem" style="background:${EFR[1]}"></i><i class="gem" style="background:${EFR[2]}"></i>Nadir kaynak .1/.2/.3</span>${f.k?'<span><b class="yldz">★</b>En kazançlı 5</span>':''}</div>
+    <div class="hkat"><span>Göster:</span>${[['ad','İsimler'],['k','Kademe'],['i','Bölge içi'],['o','Toplama noktaları'],['r','Kaynaklar'],['n','Nadir taşlar'],['y','Yollar']].map(([k,l])=>`<button class="${HM.kat[k]?'on':''}" ${A('hkat',{v:k})} aria-pressed="${!!HM.kat[k]}">${l}</button>`).join('')}</div><div class="hlej">${Object.values(RK).map(r=>`<span><i style="background:${r[2]}"></i>${r[0]}</span>`).join('')}<span><i class="z">Z</i>Solo zindan</span><span><i class="gem" style="background:${EFR[0]}"></i><i class="gem" style="background:${EFR[1]}"></i><i class="gem" style="background:${EFR[2]}"></i>Nadir kaynak .1/.2/.3</span>${f.k?'<span><b class="yldz">★</b>En kazançlı 5</span>':''}</div>
     <p class="ag c">${n} bölge${f.k||f.t||f.d||f.z?' seçimine uyuyor':''} · sürükle, iki parmakla yakınlaştır, bölgeye dokun. Nadir kaynak taşları yakınlaşınca görünür.</p>`)
   +vAv()+pap('Gerçek görünümlü haritalar',`<p class="mut">Topluluk sitelerindeki haritalar uygulamanın içinde açılır; Kapat ile buraya dönersin.</p><div class="row mt"><button class="b2" ${A('hsite',{v:'https://www.albionfreemarket.com/albion-map'})}>Albion Free Market</button><button class="b2" ${A('hsite',{v:'https://guildorder.com/maps'})}>GuildOrder</button></div><p class="ag mt">Bu siteler Kervan'a ait değildir; Sandbox Interactive ile de bağlantıları yoktur.</p>`)
   +pap('Bölge',`<div id="hbil">${hBilgi()}</div>`)+pap('Ne toplasam kazanırım?',hKazanc())
@@ -148,7 +148,13 @@ function aDoku(tur){if(BDOKU[tur])return BDOKU[tur];const N=256,cv=document.crea
     for(let i=0;i<45;i++){const x=R(0,N),y=R(0,N);daire(x+.8,y+1,R(2,3.500),'#3a3518',.35);daire(x,y,R(2,3.500),sec(['#6f7038','#7d7a3c']))}}
   return BDOKU[tur]=cv}
 function aDesen(c,tur){const p=c.createPattern(aDoku(tur==='MN'?'MN':tur),'repeat');if(p.setTransform)p.setTransform(new DOMMatrix().scale(.17));return p}
-HM.kat=HM.kat||{ad:1,k:0,r:0,n:0,y:1,i:1};
+HM.kat=HM.kat||{ad:1,k:0,r:0,n:0,y:0,i:1,o:0};
+/* boyali bolge resimleri: oyunun bolge yerlesim verisinden tools/bolge_resim.py ile uretilir */
+let BTIK=0;const BIMG=new Map();
+function bYuklendi(){if(BTIK)return;BTIK=setTimeout(()=>{BTIK=0;HC.surum=(HC.surum||0)+1;hIste()},120)}
+function bDunya(){if(!HC.dimg){HC.dimg=new Image();HC.dimg.onload=()=>{HC.surum=(HC.surum||0)+1;HC.on=null;hIste()};HC.dimg.src='dunya.webp'}return HC.dimg.complete&&HC.dimg.naturalWidth?HC.dimg:null}
+function bResim(n){let im=BIMG.get(n);if(im){BIMG.delete(n);BIMG.set(n,im)}else{im=new Image();im.onload=bYuklendi;im.src=`bolge/${n}.webp`;BIMG.set(n,im);if(BIMG.size>70){const ilk=BIMG.keys().next().value;BIMG.delete(ilk)}}
+  return im.complete&&im.naturalWidth?im:null}
 
 /* ================= TUVAL (CANVAS) CIZIMI: akici kaydirma ve yakinlastirma ================= */
 const DEKO={FR:['agac','agac','agac','agac','agac','agac','agac','agac','agac','agac'],SW:['saz','saz','agac','saz','agac','saz','agac'],HL:['tepe','tepe','agac','tepe','agac','tepe'],MN:['dag','dag','dag','dag','dag','dag','tepe'],ST:['kum','kum','kum','agac','kum']};
@@ -231,7 +237,8 @@ function hUstKatman(c,k,gor,uy,x0,x1,y0,y1){const Z=HZ();
 const ISIM={S:['Z','#7a1d12','#f6e7c6','Solo zindan'],G:['⚔','#4a2a6a','#efe2ff','Grup zindanı'],E:['☠','#3a0d0d','#ffd9d0','Elit zindan'],K:['♜','#6b4a12','#ffe39a','Kale'],k:['⚑','#5a3a12','#f3e0b8','Karakol'],
   H:['⚓','#16405a','#d8eefa','Liman'],B:['$','#5b4a1a','#fff0c0','Banka'],M:['⚖','#5b3517','#f3e0b8','Pazar'],P:['◎','#0f4a5a','#c9f4ff','Portal'],X:['✦','#3a4a1a','#eef7c8','Sefer'],A:['⚔','#5a1a1a','#ffe0d0','Arena'],R:['♠','#111','#e8e8e8','Kara Pazar']};
 function hIcSimge(c,n,u){const z=HZ()[n],l=z[16];if(!l)return;
-  for(const o of l){const[t,x,y]=o;
+  const kz=HM.v.k;for(const o of l){const[t,x,y]=o;
+    if(KYN[t]&&o[3]){if(!(HM.kat.o||HM.f.k===t)||kz<5)continue;if(HM.f.k&&HM.f.k!==t)continue;const r=(1.400+o[3]*.900)*u;c.fillStyle=KRENK[t];c.strokeStyle='rgba(255,246,220,.9)';c.lineWidth=.800*u;c.beginPath();c.arc(x,y,r,0,6.283);c.fill();c.stroke();continue}
     if(t==='g'){c.fillStyle='#2b1a0c';c.beginPath();c.arc(x,y,3.600*u,0,6.283);c.fill();c.fillStyle='#e9cf8f';c.beginPath();c.arc(x,y,2.200*u,0,6.283);c.fill();continue}
     if(KYN[t]){const im=kIkon(t,Math.max(2,z[4]||2));const r=8*u;c.fillStyle='rgba(30,18,8,.75)';c.beginPath();c.arc(x,y,r+1.500*u,0,6.283);c.fill();
       if(im.complete&&im.naturalWidth)c.drawImage(im,x-r*1.200,y-r*1.200,r*2.400,r*2.400);else{c.fillStyle=KRENK[t];c.beginPath();c.arc(x,y,r,0,6.283);c.fill()}continue}
@@ -253,9 +260,10 @@ function hDunya(c,k,a,b,cc,e,f,X0,X1,Y0,Y1,ustKatman){const Z=HZ();c.setTransfor
   c.strokeStyle='rgba(240,248,240,.55)';c.lineWidth=1.600;for(const n of gor)c.stroke(HC.yol[n]);
   for(const n of gor){c.fillStyle=ARZ[Z[n][5]]||'#7a7a5a';c.lineWidth=1.200;c.strokeStyle=c.fillStyle;c.stroke(HC.yol[n])}
   const DS={};for(const n of gor){const b=Z[n][5];c.fillStyle=DS[b]||(DS[b]=aDesen(c,b));c.fill(HC.yol[n])}
-  c.globalAlpha=.1;for(const n of gor){c.fillStyle=RK[Z[n][3]][2];c.fill(HC.yol[n])}c.globalAlpha=1;
-  for(const n of gor){const b=HC.kut[n],g=c.createLinearGradient(b[0],b[1],b[2],b[3]);g.addColorStop(0,'rgba(255,244,214,.16)');g.addColorStop(.55,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(20,12,4,.2)');c.fillStyle=g;c.fill(HC.yol[n])}
-  c.lineWidth=1.600;for(const n of gor){c.strokeStyle=RK[Z[n][3]][2];c.globalAlpha=.85;c.stroke(HC.yol[n])}c.globalAlpha=1;c.lineWidth=.35;c.strokeStyle='rgba(20,12,6,.8)';for(const n of gor)c.stroke(HC.yol[n]);
+  const dr=bDunya();if(dr){const d=HR.d;c.drawImage(dr,d[0],d[1],d[3]/d[2],d[4]/d[2])}
+  if(k>=3.200)for(const n of gor){const im=bResim(n),z=Z[n];if(!im)continue;const h=z[17][0];c.save();c.clip(HC.yol[n]);c.drawImage(im,z[1]-h,z[2]-h,2*h,2*h);c.restore()}
+  c.globalAlpha=.07;for(const n of gor){c.fillStyle=RK[Z[n][3]][2];c.fill(HC.yol[n])}c.globalAlpha=1;
+  c.lineWidth=Math.min(1.600,3.400/k);for(const n of gor){c.strokeStyle=RK[Z[n][3]][2];c.globalAlpha=.85;c.stroke(HC.yol[n])}c.globalAlpha=1;c.lineWidth=Math.min(.35,.8/k);c.strokeStyle='rgba(20,12,6,.8)';for(const n of gor)c.stroke(HC.yol[n]);
   c.fillStyle='rgba(18,12,7,.62)';for(const n of gor)if(!uy[n])c.fill(HC.yol[n]);
   if(HM.kat.y&&k>=1.300){c.lineCap='round';c.strokeStyle='rgba(52,34,16,.55)';c.lineWidth=Math.max(.5,1.700/k);c.stroke(HC.yollar);c.strokeStyle='rgba(226,203,146,.95)';c.lineWidth=Math.max(.26,.9/k);c.stroke(HC.yollar);c.lineCap='butt'}
   /* yildizlar: secili kaynagin en kazancli 5 bolgesi */
