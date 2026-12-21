@@ -87,10 +87,13 @@ sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); 
 sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); time.sleep(1); tap('Taşıma'); time.sleep(8); sh('input swipe 540 1800 540 700 300'); time.sleep(2); see(r'(?i)beklenen kâr|kârlı yük çıkmadı',60,'tasima plani'); shot('tasima')
 sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); time.sleep(1); tap('Ucuz alış'); see(r'(?i)bulunanlar \(\d',180,'ucuz alis'); time.sleep(3); sh('input swipe 540 1800 540 500 300'); time.sleep(3); shot('ucuz')
 tap('Harita'); see(r'(?i)albion haritası',20,'harita'); time.sleep(6); shot('harita'); sh('input swipe 12 2000 12 300 400'); time.sleep(2); sh('input swipe 12 2000 12 300 400'); time.sleep(2); see(r'(?i)ne toplasam kazanırım|En bol:',20,'kazanc listesi'); sh('input swipe 12 1700 12 500 300'); time.sleep(3); shot('harita_kazanc')
-for _y in range(8):
-    if 'Albion Free Market' in txt(): break
-    sh('input swipe 12 700 12 1500 300'); time.sleep(1)
-sh('input swipe 12 1500 12 1000 400'); time.sleep(1); tap('Albion Free Market'); time.sleep(8)
+for _y in range(12):
+    _b=[b for t,b,_ in nodes() if t.strip()=='Albion Free Market']
+    if _b and 500<(_b[0][1]+_b[0][3])//2<1800: break
+    if _b and (_b[0][1]+_b[0][3])//2>=1800: sh('input swipe 12 1500 12 1000 400')
+    else: sh('input swipe 12 800 12 1300 400')
+    time.sleep(1)
+tap('Albion Free Market'); time.sleep(8)
 _g='Gozat' in sh('dumpsys activity activities | grep -i -E "topResumedActivity|mResumedActivity"')
 print('TAMAM uygulama ici tarayici' if _g else 'GORUNMEDI uygulama ici tarayici'); fails+= [] if _g else ['uygulama ici tarayici acilmadi']
 yumusak(r'(?i)albion',30,'topluluk haritasi yuklendi'); shot('tarayici'); tap('Kapat'); time.sleep(2); see(r'(?i)gerçek görünümlü',10,'tarayicidan donus')
