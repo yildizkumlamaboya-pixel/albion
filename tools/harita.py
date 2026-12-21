@@ -121,6 +121,43 @@ for z in Z:
         p, q = poly[i], poly[(i+1) % len(poly)]
         yeni.append(p); yeni += kivir(p, q)
     z[12] = [round(v, 1) for pt in yeni for v in pt]
+# bolge ici: oyunun kendi bolge haritasindaki kapilar, zindan girisleri, kaynak alanlari, kale/karakol, liman, banka...
+# bolge koordinatlari dunya haritasina gore 315 derece donuk (oyundaki egik gorunus); bolge sekline isinsal olarak yerlestirilir
+MK = {'Wood': 'o', 'Stone': 't', 'Ore': 'c', 'Hide': 'd', 'Fiber': 'l', 'dungeon_group': 'G', 'dungeon_elite': 'E', 'Castle': 'K', 'Castle_Outpost': 'k',
+      'Harbor': 'H', 'Bank': 'B', 'Blackmarket_Bank': 'B', 'Marketplace': 'M', 'Blackmarket': 'R', 'Arena': 'A', 'Expedition': 'X'}
+def isin(poly, cx, cy, ux, uy):
+    en = 1e9
+    for i in range(0, len(poly), 2):
+        x1, y1, x2, y2 = poly[i], poly[i+1], poly[(i+2) % len(poly)], poly[(i+3) % len(poly)]
+        ex, ey = x2-x1, y2-y1; de = ux*ey - uy*ex
+        if abs(de) < 1e-9: continue
+        t = ((x1-cx)*ey - (y1-cy)*ex) / de; v = ((x1-cx)*uy - (y1-cy)*ux) / de
+        if t > 0 and -1e-6 <= v <= 1+1e-6: en = min(en, t)
+    return en if en < 1e8 else 8
+R315 = math.radians(315)
+for n, c in enumerate(secili):
+    z = Z[n]; a_ = [float(v) for v in (c.get('minimapBoundsMin') or '0 0').split()]; b_ = [float(v) for v in (c.get('minimapBoundsMax') or '0 0').split()]
+    mx, my, yar = (a_[0]+b_[0])/2, (a_[1]+b_[1])/2, max(1, (b_[0]-a_[0])/2)
+    gr = [math.hypot(float(e.get('pos').split()[0])-mx, float(e.get('pos').split()[1])-my) for e in c.iter('exit') if e.get('targettype') == 'Cluster' and e.get('pos')]
+    if gr: yar = max(gr) * 1.04
+    def yer(p, kenar=.86):
+        px, py = map(float, p.split()); dx, dy = px-mx, py-my
+        wx, wy = dx*math.cos(R315)-dy*math.sin(R315), dx*math.sin(R315)+dy*math.cos(R315)
+        r = math.hypot(wx, wy)
+        if r < 1e-6: return [z[1], z[2]]
+        ux, uy = wx/r, -wy/r; f = min(1, r/yar) * kenar * isin(z[12], z[1], z[2], ux, uy)
+        return [round(z[1]+ux*f, 2), round(z[2]+uy*f, 2)]
+    oz = []
+    for e in c.iter('exit'):
+        tt, hd = e.get('targettype'), e.get('targetid', '')
+        if not e.get('pos'): continue
+        if tt == 'Cluster' and '@' in hd and hd.split('@')[1] in idx: oz.append(['g'] + yer(e.get('pos'), .93) + [idx[hd.split('@')[1]]])
+        elif tt == 'DungeonSolo': oz.append(['S'] + yer(e.get('pos')) + [1 if e.get('staticdungeonfaction') else 0])
+        elif tt == 'DungeonGroup': oz.append(['G'] + yer(e.get('pos')) + [0])
+    for m in c.iter('marker'):
+        k = MK.get(m.get('type')) or ('P' if m.get('type', '').startswith('Portal_') else None)
+        if k and m.get('pos') and not (k == 'G' and any(o[0] == 'G' for o in oz)): oz.append([k] + yer(m.get('pos')) + [0])
+    z.append(oz)
 # efsunlu (nadir) kaynak olasiliklari: dagitim -> kademe -> [%.1, %.2, %.3]
 NADIR = {}
 for r in LL(json.load(open(nadir_yol))['RareResourceDistributions']['RareResourceDistribution']):

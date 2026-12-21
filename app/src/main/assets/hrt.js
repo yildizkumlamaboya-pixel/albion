@@ -35,6 +35,9 @@ function hBilgi(){const z=HZ()[HM.sec];if(!z)return'<p class="mut c">Bilgi için
   return`<div class="row"><b class="nm big">${esc(z[0])}</b><span class="hetk" style="background:${r[2]}">${r[0]}</span></div><p class="mut">${r[1]}.</p>
   <div class="stat mt"><div>Kademe<b>${z[4]?'T'+z[4]:'–'}</b></div><div>Arazi<b style="font-size:16px">${BIY[z[5]]||'–'}</b></div><div>Düşman<b style="font-size:15px">${z[6]?DUS[z[6]].split(' (')[0]:'Yok'}</b></div></div>
   ${z[9]?'<p class="mt"><b>Şehir.</b> Pazar, banka ve tezgâhlar burada.</p>':''}
+  ${(()=>{const l=z[16]||[],say={};l.forEach(o=>{if(o[0]!=='g')say[o[0]]=(say[o[0]]||0)+1});const kom=[...new Set(l.filter(o=>o[0]==='g').map(o=>HZ()[o[3]][0]))];
+    const p=Object.entries(say).map(([t,n])=>ISIM[t]?`<span class="isim"><i style="color:${ISIM[t][1]};background:${ISIM[t][2]}">${ISIM[t][0]}</i>${n>1?n+' ':''}${ISIM[t][3]}</span>`:KYN[t]?`<span class="isim"><i style="background:${KRENK[t]}"></i>${KYN[t][0]} alanı</span>`:'').join('');
+    return (p||kom.length)?`<h3>Bölgenin içinde</h3>${p?`<div class="isiml">${p}</div>`:''}${kom.length?`<p class="mt"><b>${kom.length} kapı:</b> ${kom.map(esc).join(', ')}</p>`:''}<p class="ag">Yerler oyunun kendi bölge verisinden gelir; haritada yakınlaşınca (4x ve üstü) bölgenin içinde gösterilir.</p>`:''})()}
   ${z[8].length?`<div class="note mt"><b>Sabit solo zindan:</b> ${z[8].map(([d,m])=>`Sapkın zindanı ${+d} (${m?'ana giriş':'yan giriş'})`).join(', ')}. Yeni başlayanlar için T3 zindan.</div>`:''}
   ${(()=>{const so=soloIcerik(z);return so.length?`<h3>Burada çıkabilecek solo içerik</h3>${so.map(([a,p,d])=>`<div class="hk"><span style="grid-column:1/3">${d?'<b>'+a+'</b>':a}</span><i style="width:${p}%"></i><b>%${p}</b></div>`).join('')}<p class="ag">Bu bölgede rastgele bir solo giriş çıktığında hangi türden olma ihtimali (oyun dosyasındaki oranlar).</p>`:''})()}
   ${(()=>{const na=nadir(z),l=Object.entries(na).sort((a,b)=>b[1].d-a[1].d);if(!l.length)return'';return`<h3>Nadir (efsunlu) kaynaklar</h3>${l.map(([k,v])=>{const p=nOran(z,v.t);return`<div class="nk"><i style="background:${EFR[Math.max(0,v.e-1)]}"></i><div><b>${KYN[k][0]}</b> <span class="mut">T${v.t}.${v.e}'e kadar</span><div class="ag">T${v.t}'te ${p.map((x,i)=>x?`.${i+1} %${n1.format(x)}`:'').filter(Boolean).join(' · ')}</div></div><b class="r">${v.d?'~'+K(v.d):''}</b></div>`}).join('')}<p class="ag">Yüzde: bu bölgede çıkan bir kaynak noktasının efsunlu olma ihtimali (oyun dosyası). Sağdaki sayı: bölgeleri karşılaştırmak için değer puanı (kaynak miktarı × efsun ihtimali × pazar fiyatı). Yakınlaşınca haritada renkli taşlarla görünür; oyunda tam yerleri her seferinde değişir.</p>`})()}
@@ -50,7 +53,7 @@ V.harita=()=>{setTimeout(hBaslat,0);if(!HM.fiy&&!HM.yuk){HM.yuk=1;prices(Object.
   return pap('Albion haritası',`<div class="bfilt">${se('k',[['','Bütün kaynaklar'],...Object.entries(KYN).map(([k,v])=>[k,v[0]])],f.k)}${se('t',[[0,'Bütün kademeler'],...[2,3,4,5,6,7,8].map(t=>[t,'Kademe '+t])],f.t)}
     ${se('d',[['','Bütün düşmanlar'],...Object.entries(DUS)],f.d)}${se('z',[['','Bütün bölgeler'],['rast','Rastgele solo zindan çıkan'],['nadir','Nadir kaynağı en değerli 25'],['av','Efsunlu kaynak avı sonuçları'],['solo','Sabit solo zindanlı']],f.z)}</div>
     <div class="hcer"><div class="hkut" id="hkut"><canvas id="hcv"></canvas></div><div class="hbtn"><button ${A('hzoom',{v:1})} aria-label="Yakınlaştır">+</button><button ${A('hzoom',{v:-1})} aria-label="Uzaklaştır">−</button><button ${A('hsifir')} aria-label="Haritayı sıfırla">⟲</button></div></div>
-    <div class="hkat"><span>Göster:</span>${[['ad','İsimler'],['k','Kademe'],['r','Kaynaklar'],['n','Nadir taşlar'],['y','Yollar']].map(([k,l])=>`<button class="${HM.kat[k]?'on':''}" ${A('hkat',{v:k})} aria-pressed="${!!HM.kat[k]}">${l}</button>`).join('')}</div><div class="hlej">${Object.values(RK).map(r=>`<span><i style="background:${r[2]}"></i>${r[0]}</span>`).join('')}<span><i class="z">Z</i>Solo zindan</span><span><i class="gem" style="background:${EFR[0]}"></i><i class="gem" style="background:${EFR[1]}"></i><i class="gem" style="background:${EFR[2]}"></i>Nadir kaynak .1/.2/.3</span>${f.k?'<span><b class="yldz">★</b>En kazançlı 5</span>':''}</div>
+    <div class="hkat"><span>Göster:</span>${[['ad','İsimler'],['k','Kademe'],['i','Bölge içi'],['r','Kaynaklar'],['n','Nadir taşlar'],['y','Yollar']].map(([k,l])=>`<button class="${HM.kat[k]?'on':''}" ${A('hkat',{v:k})} aria-pressed="${!!HM.kat[k]}">${l}</button>`).join('')}</div><div class="hlej">${Object.values(RK).map(r=>`<span><i style="background:${r[2]}"></i>${r[0]}</span>`).join('')}<span><i class="z">Z</i>Solo zindan</span><span><i class="gem" style="background:${EFR[0]}"></i><i class="gem" style="background:${EFR[1]}"></i><i class="gem" style="background:${EFR[2]}"></i>Nadir kaynak .1/.2/.3</span>${f.k?'<span><b class="yldz">★</b>En kazançlı 5</span>':''}</div>
     <p class="ag c">${n} bölge${f.k||f.t||f.d||f.z?' seçimine uyuyor':''} · sürükle, iki parmakla yakınlaştır, bölgeye dokun. Nadir kaynak taşları yakınlaşınca görünür.</p>`)
   +vAv()+pap('Gerçek görünümlü haritalar',`<p class="mut">Topluluk sitelerindeki haritalar uygulamanın içinde açılır; Kapat ile buraya dönersin.</p><div class="row mt"><button class="b2" ${A('hsite',{v:'https://www.albionfreemarket.com/albion-map'})}>Albion Free Market</button><button class="b2" ${A('hsite',{v:'https://guildorder.com/maps'})}>GuildOrder</button></div><p class="ag mt">Bu siteler Kervan'a ait değildir; Sandbox Interactive ile de bağlantıları yoktur.</p>`)
   +pap('Bölge',`<div id="hbil">${hBilgi()}</div>`)+pap('Ne toplasam kazanırım?',hKazanc())
@@ -145,7 +148,7 @@ function aDoku(tur){if(BDOKU[tur])return BDOKU[tur];const N=256,cv=document.crea
     for(let i=0;i<45;i++){const x=R(0,N),y=R(0,N);daire(x+.8,y+1,R(2,3.500),'#3a3518',.35);daire(x,y,R(2,3.500),sec(['#6f7038','#7d7a3c']))}}
   return BDOKU[tur]=cv}
 function aDesen(c,tur){const p=c.createPattern(aDoku(tur==='MN'?'MN':tur),'repeat');if(p.setTransform)p.setTransform(new DOMMatrix().scale(.17));return p}
-HM.kat=HM.kat||{ad:1,k:0,r:0,n:0,y:0};
+HM.kat=HM.kat||{ad:1,k:0,r:0,n:0,y:1,i:1};
 
 /* ================= TUVAL (CANVAS) CIZIMI: akici kaydirma ve yakinlastirma ================= */
 const DEKO={FR:['agac','agac','agac','agac','agac','agac','agac','agac','agac','agac'],SW:['saz','saz','agac','saz','agac','saz','agac'],HL:['tepe','tepe','agac','tepe','agac','tepe'],MN:['dag','dag','dag','dag','dag','dag','tepe'],ST:['kum','kum','kum','agac','kum']};
@@ -155,7 +158,11 @@ function hHazir(){if(HC.yol)return;const Z=HZ();
   HC.kut=Z.map(z=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;const q=z[12];for(let k=0;k<q.length;k+=2){if(q[k]<a)a=q[k];if(q[k]>c)c=q[k];if(q[k+1]<b)b=q[k+1];if(q[k+1]>d)d=q[k+1]}return[a,b,c,d]});
   HC.deko=[];Z.forEach((z,n)=>{if(z[9])return;let r=n*9301+49297;const rnd=()=>(r=(r*9301+49297)%233280)/233280;const l=DEKO[z[5]]||[];
     l.forEach((g,k)=>{const a=k/l.length*6.283+rnd()*.8,d=2.500+rnd()*5,s=(1.150+rnd()*.5)*(g==='dag'?1.250:1);HC.deko.push([n,g,z[1]+Math.cos(a)*d,z[2]+Math.sin(a)*d*.85,s])})});
-  HC.yollar=new Path2D();for(const[a,b]of HL_()){HC.yollar.moveTo(Z[a][1],Z[a][2]);HC.yollar.lineTo(Z[b][1],Z[b][2])}
+  HC.yollar=new Path2D();const oz=n=>Z[n][16]||[];
+  Z.forEach((z,n)=>{const hub=oz(n).find(o=>o[0]==='M')||oz(n).find(o=>o[0]==='B'&&z[9]);const hx=hub?hub[1]:z[1],hy=hub?hub[2]:z[2];let r=n*7919+13;const rnd=()=>(r=(r*9301+49297)%233280)/233280-.5;
+    for(const g of oz(n)){if(g[0]!=='g')continue;const mx=(g[1]+hx)/2,my=(g[2]+hy)/2,dx=g[1]-hx,dy=g[2]-hy;const b=rnd()*.5;HC.yollar.moveTo(g[1],g[2]);HC.yollar.quadraticCurveTo(mx-dy*b,my+dx*b,hx,hy);
+      const m=g[3];if(m<n)continue;let en=null,ed=1e9;for(const h of oz(m))if(h[0]==='g'&&h[3]===n){const d=(h[1]-g[1])**2+(h[2]-g[2])**2;if(d<ed){ed=d;en=h}}
+      if(en){const qx=(g[1]+en[1])/2,qy=(g[2]+en[2])/2,ex=en[1]-g[1],ey=en[2]-g[2],c=rnd()*.35;HC.yollar.moveTo(g[1],g[2]);HC.yollar.quadraticCurveTo(qx-ey*c,qy+ex*c,en[1],en[2])}}});
   const xs=Z.map(z=>z[1]),ys=Z.map(z=>z[2]);HC.sin=[Math.min(...xs)-22,Math.min(...ys)-26,Math.max(...xs)+22,Math.max(...ys)+22];
   const m=k=>{const l=Z.filter(z=>z[13]===k&&!z[9]),y=l.map(z=>z[2]).sort((a,b)=>a-b),x=l.map(z=>z[1]).sort((a,b)=>a-b);return[x[x.length>>1],y[Math.floor(y.length*.04)]-14]};HC.bas=[['KARA BÖLGELER',...m('O')],['KRALİYET KITASI',...m('R')]]}
 /* nadir kaynak taslari: filtre ya da fiyat degisince yeniden hesaplanir */
@@ -210,16 +217,26 @@ function hUstKatman(c,k,gor,uy,x0,x1,y0,y1){const Z=HZ();
   c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';const u=1/Math.max(k,1);
   if(k>=2.800&&HM.kat.n){for(const t of hNadirListe()){if(t[1]<x0||t[1]>x1||t[2]<y0||t[2]>y1)continue;const g=4.500*u;c.fillStyle=t[3];c.strokeStyle='#fff';c.lineWidth=1.100*u;c.beginPath();c.moveTo(t[1],t[2]-g*1.350);c.lineTo(t[1]+g,t[2]);c.lineTo(t[1],t[2]+g*1.350);c.lineTo(t[1]-g,t[2]);c.closePath();c.fill();c.stroke();
     c.fillStyle='#fff';c.font=`900 ${6.500*u}px Govde, sans-serif`;c.fillText(t[4],t[1],t[2]+.3*u)}}
+  if(k>=4&&HM.kat.i)for(const n of gor)if(uy[n])hIcSimge(c,n,u);
   const etiket=gor.filter(n=>Z[n][9]&&uy[n]).flatMap(n=>[[Z[n][1],Z[n][2]+12*u,40*u],[Z[n][1],Z[n][2]-14*u,22*u]]);
   for(const n of gor){const z=Z[n];if(!uy[n])continue;const[x,y]=[z[1],z[2]];
     if(z[9])hSehir(c,z,k);
     else if(z[4]&&k>=1.300&&HM.kat.k){c.font=`700 ${15*u}px Govde, sans-serif`;c.lineWidth=3*u;c.strokeStyle='rgba(0,0,0,.7)';c.strokeText(z[4],x,y);c.fillStyle='#fff';c.fillText(z[4],x,y)}
-    if(z[8].length){const zx=x+15*u,zy=y-15*u;c.fillStyle='#f6e7c6';c.strokeStyle='#5a1a10';c.lineWidth=1.600*u;c.beginPath();c.arc(zx,zy,8*u,0,6.283);c.fill();c.stroke();c.fillStyle='#7a1d12';c.font=`900 ${10*u}px Govde, sans-serif`;c.fillText('Z',zx,zy+.5*u)}
+    if(z[8].length&&!(k>=4&&HM.kat.i)){const zx=x+15*u,zy=y-15*u;c.fillStyle='#f6e7c6';c.strokeStyle='#5a1a10';c.lineWidth=1.600*u;c.beginPath();c.arc(zx,zy,8*u,0,6.283);c.fill();c.stroke();c.fillStyle='#7a1d12';c.font=`900 ${10*u}px Govde, sans-serif`;c.fillText('Z',zx,zy+.5*u)}
     if(ust5.includes(n)){c.font=`700 ${19*u}px Govde, sans-serif`;c.lineWidth=1.800*u;c.strokeStyle='#3a220f';c.strokeText('★',x-15*u,y-13*u);c.fillStyle='#ffd54a';c.fillText('★',x-15*u,y-13*u)}
     if(k>=1.800&&!z[9]&&HM.kat.ad){const ky=HM.kat.k?y-17*u:y;c.font=`700 ${11*u}px Baslik, serif`;const w=c.measureText(z[0]).width/2+2*u,h=7*u;
       if(!etiket.some(b=>Math.abs(b[0]-x)<b[2]+w&&Math.abs(b[1]-ky)<h*2)){etiket.push([x,ky,w]);c.lineWidth=3*u;c.strokeStyle='rgba(16,10,4,.8)';c.strokeText(z[0],x,ky);c.fillStyle='#f6ead0';c.fillText(z[0],x,ky)}}
     if(k>=3.400&&(HM.kat.r||HM.f.k))hKaynakSira(c,z,x,z[9]?y-46*u:y+21*u,u)}
 }
+const ISIM={S:['Z','#7a1d12','#f6e7c6','Solo zindan'],G:['⚔','#4a2a6a','#efe2ff','Grup zindanı'],E:['☠','#3a0d0d','#ffd9d0','Elit zindan'],K:['♜','#6b4a12','#ffe39a','Kale'],k:['⚑','#5a3a12','#f3e0b8','Karakol'],
+  H:['⚓','#16405a','#d8eefa','Liman'],B:['$','#5b4a1a','#fff0c0','Banka'],M:['⚖','#5b3517','#f3e0b8','Pazar'],P:['◎','#0f4a5a','#c9f4ff','Portal'],X:['✦','#3a4a1a','#eef7c8','Sefer'],A:['⚔','#5a1a1a','#ffe0d0','Arena'],R:['♠','#111','#e8e8e8','Kara Pazar']};
+function hIcSimge(c,n,u){const z=HZ()[n],l=z[16];if(!l)return;
+  for(const o of l){const[t,x,y]=o;
+    if(t==='g'){c.fillStyle='#2b1a0c';c.beginPath();c.arc(x,y,3.600*u,0,6.283);c.fill();c.fillStyle='#e9cf8f';c.beginPath();c.arc(x,y,2.200*u,0,6.283);c.fill();continue}
+    if(KYN[t]){const im=kIkon(t,Math.max(2,z[4]||2));const r=8*u;c.fillStyle='rgba(30,18,8,.75)';c.beginPath();c.arc(x,y,r+1.500*u,0,6.283);c.fill();
+      if(im.complete&&im.naturalWidth)c.drawImage(im,x-r*1.200,y-r*1.200,r*2.400,r*2.400);else{c.fillStyle=KRENK[t];c.beginPath();c.arc(x,y,r,0,6.283);c.fill()}continue}
+    const s=ISIM[t];if(!s)continue;if(z[9]&&'BMHA'.includes(t)&&HM.v.k<7)continue;const r=7.500*u;
+    c.fillStyle=s[2];c.strokeStyle=s[1];c.lineWidth=1.600*u;c.beginPath();c.arc(x,y,r,0,6.283);c.fill();c.stroke();c.fillStyle=s[1];c.font=`900 ${9.500*u}px Govde, sans-serif`;c.fillText(s[0],x,y+.5*u)}}
 function hCiz(){const c=HC.ctx,v=HM.v;if(!c||!v||!HC.cv.isConnected)return;const{W,H,dpr}=HC,k=v.k;hDeniz(c);
   const s=HC.sin;let on=HC.etkin&&HC.on&&HC.on.surum===HC.surum?HC.on:hOnbellek(k);
   if(on){const o=on.k;c.setTransform(dpr*k/o,0,0,dpr*k/o,dpr*(W/2-v.cx*k),dpr*(H/2-v.cy*k));c.imageSmoothingEnabled=true;c.drawImage(on.cv,s[0]*o*dpr/dpr,s[1]*o*dpr/dpr,on.cv.width/dpr,on.cv.height/dpr)}
@@ -240,7 +257,7 @@ function hDunya(c,k,a,b,cc,e,f,X0,X1,Y0,Y1,ustKatman){const Z=HZ();c.setTransfor
   for(const n of gor){const b=HC.kut[n],g=c.createLinearGradient(b[0],b[1],b[2],b[3]);g.addColorStop(0,'rgba(255,244,214,.16)');g.addColorStop(.55,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(20,12,4,.2)');c.fillStyle=g;c.fill(HC.yol[n])}
   c.lineWidth=1.600;for(const n of gor){c.strokeStyle=RK[Z[n][3]][2];c.globalAlpha=.85;c.stroke(HC.yol[n])}c.globalAlpha=1;c.lineWidth=.35;c.strokeStyle='rgba(20,12,6,.8)';for(const n of gor)c.stroke(HC.yol[n]);
   c.fillStyle='rgba(18,12,7,.62)';for(const n of gor)if(!uy[n])c.fill(HC.yol[n]);
-  if(HM.kat.y){c.setLineDash([1.600,1.200]);c.strokeStyle='rgba(242,226,182,.7)';c.lineWidth=.55;c.stroke(HC.yollar);c.setLineDash([])}
+  if(HM.kat.y&&k>=1.300){c.lineCap='round';c.strokeStyle='rgba(52,34,16,.55)';c.lineWidth=Math.max(.5,1.700/k);c.stroke(HC.yollar);c.strokeStyle='rgba(226,203,146,.95)';c.lineWidth=Math.max(.26,.9/k);c.stroke(HC.yollar);c.lineCap='butt'}
   /* yildizlar: secili kaynagin en kazancli 5 bolgesi */
   if(ustKatman!==false)hUstKatman(c,k,gor,uy,x0,x1,y0,y1);
   if(k<2){c.font='700 13px Baslik, serif';c.lineWidth=3;c.strokeStyle='#1c3a4c';c.fillStyle='rgba(243,224,184,.8)';for(const[t,x,y]of HC.bas){c.strokeText(t,x,y);c.fillText(t,x,y)}}
