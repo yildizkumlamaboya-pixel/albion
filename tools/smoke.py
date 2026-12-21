@@ -90,7 +90,11 @@ tap('Ticaret'); see(r'(?i)fırsatlar \(\d',180,'ticaret'); time.sleep(3); shot('
 sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); time.sleep(1); tap('Karaborsa'); see(r'(?i)fırsatlar \(\d|kârlı satış yok',60,'karaborsa'); time.sleep(3); sh('input swipe 540 1800 540 600 300'); time.sleep(2); shot('karaborsa')
 sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); time.sleep(1); tap('Taşıma'); time.sleep(8); sh('input swipe 540 1800 540 700 300'); time.sleep(2); see(r'(?i)beklenen kâr|kârlı yük çıkmadı',60,'tasima plani'); shot('tasima')
 sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); sh('input swipe 540 500 540 2100 100'); time.sleep(1); tap('Ucuz alış'); see(r'(?i)bulunanlar \(\d',180,'ucuz alis'); time.sleep(3); sh('input swipe 540 1800 540 500 300'); time.sleep(3); shot('ucuz')
-tap('Harita'); see(r'(?i)albion haritası',20,'harita'); time.sleep(6); shot('harita'); sh('input swipe 12 2000 12 300 400'); time.sleep(2); sh('input swipe 12 2000 12 300 400'); time.sleep(2); see(r'(?i)ne toplasam kazanırım|En bol:',20,'kazanc listesi'); sh('input swipe 12 1700 12 500 300'); time.sleep(3); shot('harita_kazanc')
+tap('Harita'); see(r'(?i)albion haritası',20,'harita'); time.sleep(6); shot('harita'); 
+for _k in range(7):
+    if any(re.search(r'(?i)ne toplasam kazanırım|En bol:',t) for t,_b,_c in nodes()): break
+    sh('input swipe 12 1900 12 700 400'); time.sleep(2)
+see(r'(?i)ne toplasam kazanırım|En bol:',20,'kazanc listesi'); sh('input swipe 12 1700 12 500 300'); time.sleep(3); shot('harita_kazanc')
 for _y in range(12):
     _b=[b for t,b,_ in nodes() if t.strip()=='Albion Free Market']
     if _b and 500<(_b[0][1]+_b[0][3])//2<1800: break
