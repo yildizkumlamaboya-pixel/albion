@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Albion dunya haritasini oyun verisinden uretir: app/src/main/assets/harita.js
-Kullanim: python3 tools/harita.py world_europe.xml world_europe_patch.xml resourcedistpresets.json randomdungeons.json
+Kullanim: python3 tools/harita.py world_europe.xml world_europe_patch.xml resourcedistpresets.json randomdungeons.json rareresourcedistribution.json
 Kaynak: ao-data/ao-bin-dumps (cluster/world_europe.xml, resourcedistpresets.json)"""
 import sys, json, re
 import xml.etree.ElementTree as ET
 
-dunya, yama, preset_yol, rd_yol = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+dunya, yama, preset_yol, rd_yol, nadir_yol = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]
 cl = ET.parse(dunya).getroot().find('clusters').findall('cluster')
 kapali = set(re.findall(r"cluster\[@id='([^']*)'\]\">\s*<attribute name=\"enabled\" newvalue=\"false\"", open(yama).read()))
 pre = {p['@name']: p for p in json.load(open(preset_yol))['presets']['preset']}
@@ -54,7 +54,7 @@ for n, c in enumerate(secili):
     sehir = 1 if t.startswith('PLAYERCITY') or t == 'STARTINGCITY' else 0
     solo = [[e.get('targetid').split('-MAIN-')[-1], 1 if e.get('staticdungeonentrance') == 'Main' else 0] for e in c.iter('exit') if e.get('targettype') == 'DungeonSolo' and e.get('staticdungeonfaction')]
     grup = sum(1 for e in c.iter('exit') if e.get('targettype') == 'DungeonGroup')
-    Z.append([c.get('displayname'), round(x, 1), round(-y, 1), renk(t), tier, f[2], mob, q, solo, sehir, res, grup, kita[0]])
+    Z.append([c.get('displayname'), round(x, 1), round(-y, 1), renk(t), tier, f[2], mob, q, solo, sehir, res, grup, kita[0], c.get('rareresourcedistribution') or 'DEFAULT'])
     for e in c.iter('exit'):
         if e.get('targettype') == 'Cluster' and '@' in e.get('targetid', ''):
             h = e.get('targetid').split('@')[1]
@@ -115,6 +115,14 @@ for z in Z:
         p, q = poly[i], poly[(i+1) % len(poly)]
         yeni.append(p); yeni += kivir(p, q)
     z[12] = [round(v, 1) for pt in yeni for v in pt]
-js = 'window.HR=' + json.dumps({'z': Z, 'l': sorted(L), 's': SOLO}, ensure_ascii=False, separators=(',', ':')) + ';\n'
+# efsunlu (nadir) kaynak olasiliklari: dagitim -> kademe -> [%.1, %.2, %.3]
+NADIR = {}
+for r in LL(json.load(open(nadir_yol))['RareResourceDistributions']['RareResourceDistribution']):
+    o = {}
+    for t in LL(r['Tier']):
+        w = {int(x['@state']): int(x['@weight']) for x in LL(t['RareState'])}; top = sum(w.values())
+        o[t.get('@value', 'd')] = [round(w.get(k, 0) / top * 100, 2) for k in (1, 2, 3)]
+    NADIR[r['@name']] = o
+js = 'window.HR=' + json.dumps({'z': Z, 'l': sorted(L), 's': SOLO, 'r': NADIR}, ensure_ascii=False, separators=(',', ':')) + ';\n'
 open('app/src/main/assets/harita.js', 'w').write('/* oyun verisinden uretildi: tools/harita.py */\n' + js)
 print(len(Z), 'bolge', len(L), 'yol', sum(1 for z in Z if z[8]), 'solo zindanli bolge', len(js), 'bayt')

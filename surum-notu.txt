@@ -1,1 +1,1 @@
-Harita yenilendi: bölgeler boşluksuz ve düzensiz sınırlı, dağ, orman, tepe, bataklık ve kum süslemeleri. Gerçek görünümlü topluluk haritaları artık uygulamanın içinde açılıyor.
+Harita: yakınlaşınca nadir (efsunlu) kaynaklar renkli taşlarla görünür (.1 yeşil, .2 mavi, .3 mor). Bölge kartında efsun ihtimalleri, yeni filtre: nadir kaynağı en değerli 25 bölge. Pusula ve kıta adları.

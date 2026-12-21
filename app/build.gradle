@@ -3,7 +3,7 @@ android {
   namespace "com.yildiz.kervan"
   compileSdk 35
   defaultConfig { applicationId "com.yildiz.kervan"; minSdk 26; targetSdk 35
-    versionCode((findProperty("kod") ?: System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()); versionName "2.5"
+    versionCode((findProperty("kod") ?: System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()); versionName "2.6"
     buildConfigField "String", "KAYNAK", "\"${findProperty("kaynak") ?: "yayin"}\"" }
   buildFeatures { buildConfig true }
   signingConfigs { sabit { storeFile file("kervan.jks"); storePassword "kervan123"; keyAlias "kervan"; keyPassword "kervan123" } }

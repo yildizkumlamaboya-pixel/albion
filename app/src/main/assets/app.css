@@ -174,3 +174,8 @@ details.ek{margin:6px 0 4px;border:1px solid var(--line);border-radius:5px;backg
 .hetk{padding:2px 8px;border-radius:4px;color:#fff;font-weight:800;font-size:13px;text-shadow:0 1px 1px #000}
 .hk{display:grid;grid-template-columns:70px 1fr 64px;grid-template-rows:auto 8px;align-items:center;column-gap:8px;margin:6px 0}.hk span:first-child{font-weight:700}.hk .mut{font-size:13px}.hk i{grid-column:1/3;height:7px;border-radius:4px;background:linear-gradient(90deg,#7d5228,#c99a12);display:block}.hk b{grid-row:1/3;grid-column:3;text-align:right}
 #hsvg .deko{pointer-events:none}#hsvg .hz .ds{opacity:.55}
+#hsvg .nadir{display:none;pointer-events:none}#hsvg.yakin2 .nadir{display:block}#hsvg .nadir text{font:900 1.800px Govde;fill:#fff;text-anchor:middle}
+.hlej i.gem{width:11px;height:11px;transform:rotate(45deg);border-radius:2px;margin-right:-2px}
+.nk{display:flex;gap:9px;align-items:center;margin:7px 0}.nk>i{flex:none;width:14px;height:14px;transform:rotate(45deg);border:1.5px solid #fff;box-shadow:0 0 0 1px #3a220f;border-radius:2px}.nk>div{flex:1;min-width:0}
+#hsvg .bolgead text{font:700 13px Baslik,serif;fill:#f3e0b8;opacity:.75;text-anchor:middle;letter-spacing:3px;paint-order:stroke;stroke:#1c3a4c;stroke-width:3;pointer-events:none}#hsvg.yakin .bolgead{display:none}
+#hsvg .pusula{pointer-events:none}#hsvg .pusula text{font:800 6px Baslik;fill:#f3e0b8;text-anchor:middle;paint-order:stroke;stroke:#1c3a4c;stroke-width:1.500}
